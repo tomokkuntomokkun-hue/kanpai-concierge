@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>乾杯コンシェルジュ はじめの一歩 | JR六甲道・初回乾杯＆同行立会いサービス</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -271,7 +272,7 @@
           <div>
             <p class="text-xs font-bold text-[#D4AF37]">申込者様の運転免許証・顔写真の事前提出（必須）</p>
             <p class="text-[11px] text-[#A39E93] mt-0.5 leading-relaxed">
-              安全確認のため、予約時に「運転免許証」と「ご本人の顔写真」の画像を両方アップロードしてください。<span class="text-[#D6D1C7]">※提出いただいた画像は本人確認および当日の安全確保のみに使用し、サービス終了後、60日以内に完全削除いたします。事故等のあった場合にそなえて60日という期限を設けています。</span>（※お相手様にも招待リンクから同様の提出が必須となります）。
+              安全確認のため、予約時に「運転免許証」と「ご本人の顔写真」の画像を両方アップロードしてください。<span class="text-[#D6D1C7]">※提出いただいた画像は本人確認および当日の安全確保のみに使用し、サービス終了後60日以内に保存先から削除いたします。事故等のあった場合にそなえて60日という期限を設けています。</span>（※お相手様にも招待リンクから同様の提出が必須となります）。
             </p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -417,7 +418,7 @@
             <div class="space-y-2">
               <p class="text-xs font-bold text-[#D4AF37]">あなた（URLを受け取った人）の運転免許証・顔写真の提出（必須）</p>
               <p class="text-[11px] text-[#A39E93] leading-relaxed">
-                双方の安全確保のため、お相手様も「運転免許証」と「ご本人の顔写真」の提出が必須です。<span class="text-[#D6D1C7]">※提出いただいた画像は本人確認および当日の安全確保のみに使用し、サービス終了後、60日以内に完全削除いたします。事故等のあった場合にそなえて60日という期限を設けています。</span>
+                双方の安全確保のため、お相手様も「運転免許証」と「ご本人の顔写真」の提出が必須です。<span class="text-[#D6D1C7]">※提出いただいた画像は本人確認および当日の安全確保のみに使用し、サービス終了後60日以内に保存先から削除いたします。事故等のあった場合にそなえて60日という期限を設けています。</span>
               </p>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="bg-[#121215] border border-white/15 rounded-xl p-3 space-y-2">
@@ -570,6 +571,7 @@
     let currentBasePrice = 5000;
 
     window.addEventListener('DOMContentLoaded', async () => {
+      try { await initAutomation(); } catch(error) { alert(error.message); return; }
       const params = new URLSearchParams(window.location.search);
       const inviteCode = params.get('invite');
       viewerRole = inviteCode ? (['applicant', 'payer'].includes(params.get('role')) ? params.get('role') : 'partner') : 'applicant';
@@ -780,7 +782,7 @@
       const btn = document.getElementById('refresh-booking-btn');
       btn.disabled = true;
       const ok = await loadBookingByInvite(currentBooking.invite_code);
-      document.getElementById('refresh-booking-status').textContent = ok ? '参加手続きの状況を更新しました。支払い状況は運営で確認します。' : '更新できませんでした。通信状態を確認して再度お試しください。';
+      document.getElementById('refresh-booking-status').textContent = ok ? (currentBooking?.automated ? '参加手続き・支払い状況を自動確認しました。' : '参加手続きの状況を更新しました。支払い状況は運営で確認します。') : '更新できませんでした。通信状態を確認して再度お試しください。';
       btn.disabled = false;
     }
 
@@ -1084,5 +1086,6 @@
       listEl.innerHTML = cards.join('');
     }
   </script>
+  <script src="/automation-client.js"></script>
 </body>
 </html>

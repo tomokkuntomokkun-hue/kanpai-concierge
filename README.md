@@ -1,0 +1,85 @@
+# 乾杯コンシェルジュ：自動化版
+
+対象：`tomokkuntomokkun-hue/kanpai-concierge`、本番 `https://kanpai-concierge.vercel.app/`。
+このブランチは接続待ちの実装です。本番の決済・LINE・メールの送受信はまだ検証していません。
+`AUTOMATION_ENABLED=false` が既定で、既存の画面・予約処理を維持します。
+
+## 実装内容
+
+- 予約作成／書類アップロード／同意登録をサーバー経由へ移行。役割ごとの秘密URLでアクセスする。
+- Stripe Checkoutの決済金額を予約時料金から作成。価格変更時の決済リンクの手動変更が不要。
+- 全額払いは申込者・家族とも同じ支払い義務とCheckoutを共有。折半は別々の支払い義務を持つ。
+- Stripeの署名と実際のSessionを検証して台帳へ入金反映。両者の書類提出と必要な入金がそろって受付完了。
+- 申込み・参加手続き・支払い・受付完了をメール／連携済みの公式LINEに通知。重複防止と再送用台帳付き。
+- 公式LINEの個別トークは予約との連携同意後に保存。グループは予約当事者双方の同意後だけ文章を保存する。
+- グループの「会話保存を停止」、個別トークの連携停止、送信取消に対応。画像・音声・過去の個人トークは取得しない。
+- 管理者はSupabase Authのログインで支払い・期限付き書類URL・LINE会話を確認する。
+- 毎日の定期処理でサービス終了59日後から本人確認画像と連携会話を削除。画像削除失敗を完了扱いしない。
+
+予約当事者の選択・最初の招待URLの送信・グループの作成・利用者の同意は利用者操作として残る。
+会話中の「支払った」等の申告から、入金済み・費用負担の変更を推測しない。
+「書類提出済み」は画像の真正性や本人性の自動判定を意味しない。当日の原本確認は従来どおり必要。
+この実装はスタッフへの発注・シフト確保を行わないため、その確認手順は別に必要。
+
+## 現在の接続状況・次の作業
+
+1. Supabase：ChatGPTへの接続が未確認。既存プロジェクトrefは `hhxkpjvjhqwxupasbfne`。
+2. Stripe：ChatGPTへの接続が未確認。既存Payment Linksの本番商品を削除・変更しない。
+3. Vercel：現在接続されているチームでは本番プロジェクトが見つからない。管理画面もログインが必要。
+4. LINE公式アカウント：利用者回答により未作成。新規作成とMessaging APIの有効化が必要。
+5. メール：ResendのAPIキーと検証済み送信元アドレス／ドメインが必要。Resendの無料テスト送信元を一般顧客向けに流用しない。
+
+秘密キー、サービスキー、チャネルシークレットはチャットやGitHubへ貼らず、Vercelの秘密の環境変数へ設定する。
+
+## 接続後の切替手順（実装担当者用）
+
+1. 既存Supabaseの実スキーマ・RLS・Storageポリシー・バケットを読み取り確認し、バックアップを確保する。
+2. `supabase/migrations/20261204_automation.sql` をSQL Editorで適用する。
+   SQL Editor：`https://supabase.com/dashboard/project/hhxkpjvjhqwxupasbfne/sql/new`
+3. プレビュー環境にはテスト用プロジェクト・Stripeテストキーを設定し、本番の個人情報を使わず検証する。
+4. `.env.example` の項目を対象Vercelプロジェクトの環境変数に登録する。
+   `BOOKING_LINK_SECRET` と `CRON_SECRET` はそれぞれ32バイト以上の乱数を使用する。
+   `BOOKING_LINK_SECRET` の変更で発行済みのURLが無効になるため、運用中に無計画に変更しない。
+5. Supabase Authへ管理者メールを登録し、サイトURL・リダイレクト許可URLを設定する。`ADMIN_EMAIL` に指定した確認済みメールだけを管理者として認める。
+   Authのログインメールが送れる設定も確認する。本人確認画面はメールログインの完了後に開く。
+6. Stripeの通知先を `/api/stripe-webhook` に設定。
+   対象イベント：`checkout.session.completed`、`checkout.session.async_payment_succeeded`、`charge.refunded`、`charge.dispute.created`。
+   Stripeが発行する署名シークレットを `STRIPE_WEBHOOK_SECRET` に登録する。
+   テスト／本番を分け、本番でだけ `STRIPE_LIVE_MODE=true` にする。
+7. LINE公式アカウントを利用者本人の管理下で作成し、Messaging APIを有効化する。
+   Webhook URLは `/api/line-webhook`。Webhookを有効化し、グループ参加を許可する。
+   チャネルシークレット・アクセストークン・公式IDを環境変数へ設定。既定の応答メッセージとの重複も確認する。
+8. Resendの送信元を検証して `RESEND_API_KEY` と `MAIL_FROM` を設定する。
+9. 旧形式のURLからの切替を管理者画面で準備し、既存予約の新しいURLを必要な方へ案内する。
+   旧Payment Linksで支払った既存決済は切替前に照合する。本実装の自動入金確認は新Checkout用であり、過去の決済を勝手に支払済みと推定しない。
+10. APIのプレビュー検証後、コード反映と同時に `supabase/activate-access.sql` を適用し `AUTOMATION_ENABLED=true` を有効化。
+    予約テーブルと本人確認バケットをサーバー経由のみにする。旧管理者パスワードや古いHTMLからアクセスできないことを確認する。
+11. Vercelの定期実行 `/api/jobs` が登録され、`CRON_SECRET` による認証付きで稼働していることを確認する。
+    `vercel.json` は毎日15:00 UTC（日本時間0:00）に実行する。処理失敗・削除残件の監視を設定する。
+    1回50予約までなので件数が増える場合はSupabase Cron等で頻度を上げる。
+12. テスト決済・Webhook再送・実通知先へのテスト送信・未来/期限切れのテスト画像削除で接続を検証してから、本番の利用者受付を開始する。
+
+テスト環境での検証をもって本番の接続確認済みとは扱わない。
+個人データを含む本番DBの削除テストは行わない。
+
+## 検証
+
+```sh
+npm ci
+npm test
+```
+
+Nodeのテスト、PostgreSQL互換のPGliteによる実SQL実行、JSDOMによる利用者画面の検証。
+役割別負担・入金前の確定防止・SQL権限・重複予約・決済の排他・署名検証・LINEの同意と停止・画像削除の失敗復旧・通知の再送を検証する。
+実際の外部API送受信、実Supabaseの既存スキーマ、実ブラウザのLINEへの遷移は接続後に検証する。
+
+## 主な根拠
+
+- LINE受信： https://developers.line.biz/ja/docs/messaging-api/receiving-messages/
+- LINEグループ： https://developers.line.biz/ja/docs/messaging-api/group-chats/
+- LINE署名： https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/
+- LINE再送： https://developers.line.biz/en/docs/messaging-api/retrying-api-request/
+- Stripe入金確認： https://docs.stripe.com/checkout/fulfillment
+- Supabase署名付きアップロード： https://supabase.com/docs/reference/javascript/storage-from-createsigneduploadurl
+- Resend送信： https://resend.com/docs/api-reference/emails/send-email
+- Vercel定期実行： https://vercel.com/docs/cron-jobs
