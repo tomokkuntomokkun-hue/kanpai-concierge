@@ -41,7 +41,7 @@
   <!-- ヘッダー -->
   <header class="sticky top-0 z-40 bg-[#121215]/95 backdrop-blur border-b border-[#D4AF37]/20">
     <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
-      <div class="cursor-pointer" onclick="switchView('home')">
+      <div class="cursor-pointer" onclick="switchView(currentBooking ? 'invite' : 'home')">
         <p class="text-[10px] tracking-[0.22em] text-[#D4AF37] uppercase">JR ROKKOMICHI CONCIERGE</p>
         <h1 class="font-serif-jp text-lg md:text-xl font-bold tracking-wide text-[#F5F2EB]">
           乾杯コンシェルジュ <span class="text-[#D4AF37]">はじめの一歩</span>
@@ -169,10 +169,16 @@
       </div>
 
       <!-- 予約フォーム -->
+      <div class="card-dark rounded-2xl p-5 space-y-3 text-sm">
+        <h3 class="font-bold text-[#D4AF37]">最初に申し込む方が、URLを送る人です</h3>
+        <p>① あなたが下のフォームで仮申込み → ② 発行された「参加者用URL」をLINEでお相手へ送信 → ③ お相手が自分の書類を提出 → ④ 負担する方がカード決済。</p>
+        <p class="text-xs text-[#C8C3B8]">URLを受け取った方は、届いた専用URLから参加手続きをしてください。新しい予約の申込みは不要です。</p>
+        <p class="text-xs text-[#C8C3B8]">双方の参加手続き・必要な決済の確認後に手配を確定します。仮申込みやURLを開くだけでは課金されません。</p>
+      </div>
       <form id="booking-form" onsubmit="submitBooking(event)" class="card-dark rounded-2xl p-6 space-y-5">
         <div>
           <p class="text-xs text-[#D4AF37] tracking-widest">RESERVATION</p>
-          <h3 class="font-serif-jp text-xl font-bold mt-0.5">同行・立会いサポートのご予約</h3>
+          <h3 class="font-serif-jp text-xl font-bold mt-0.5">あなたが申込者として予約を作成</h3>
           <p class="text-xs text-[#A39E93] mt-1">平日 17:00〜19:00 ／ 土日 13:00〜19:00（JR六甲道・どんがめ六甲道店）</p>
         </div>
 
@@ -237,28 +243,29 @@
           <div class="space-y-2">
             <label class="flex items-center justify-between p-3 rounded-xl border border-white/15 bg-[#121215] cursor-pointer">
               <div class="flex items-center gap-2.5">
-                <input type="radio" name="payment_type" value="full" checked>
-                <span class="text-xs font-medium">申込者が全額お支払い</span>
+                <input type="radio" name="payment_type" onchange="updateBookingPaymentGuide()" value="full" checked>
+                <span class="text-xs font-medium">あなた（URLを送る申込者）が全額負担</span>
               </div>
               <span class="text-xs font-bold text-[#D4AF37]"><span class="price-full">5,000</span>円</span>
             </label>
             <label class="flex items-center justify-between p-3 rounded-xl border border-white/15 bg-[#121215] cursor-pointer">
               <div class="flex items-center gap-2.5">
-                <input type="radio" name="payment_type" value="split">
-                <span class="text-xs font-medium">お二人で折半（各自カード決済）</span>
+                <input type="radio" name="payment_type" onchange="updateBookingPaymentGuide()" value="split">
+                <span class="text-xs font-medium">あなたとURLを受け取る人が半額ずつ負担</span>
               </div>
               <span class="text-xs font-bold text-[#D4AF37]"><span class="price-half">2,500</span>円 × 2名</span>
             </label>
             <label class="flex items-center justify-between p-3 rounded-xl border border-white/15 bg-[#121215] cursor-pointer">
               <div class="flex items-center gap-2.5">
-                <input type="radio" name="payment_type" value="guardian">
-                <span class="text-xs font-medium">保護者・ご家族など第三者がお支払い</span>
+                <input type="radio" name="payment_type" onchange="updateBookingPaymentGuide()" value="guardian">
+                <span class="text-xs font-medium">保護者・ご家族などの支払担当者が全額負担</span>
               </div>
               <span class="text-xs font-bold text-[#D4AF37]"><span class="price-full">5,000</span>円</span>
             </label>
           </div>
         </div>
 
+        <div id="booking-payment-guide" aria-live="polite" class="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-4 text-sm"></div>
         <!-- 運転免許証・顔写真の事前提出（必須） -->
         <div class="space-y-3 pt-2 border-t border-white/10">
           <div>
@@ -326,14 +333,17 @@
       <div class="card-dark rounded-2xl p-6 space-y-5">
         <div class="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              事前書類・予約保存完了
+            <span id="invite-role-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              予約内容を読み込み中
             </span>
-            <h2 class="font-serif-jp text-xl font-bold mt-2">専用招待リンク・確認ページ</h2>
+            <h2 id="invite-role-title" class="font-serif-jp text-xl font-bold mt-2">ご予約の確認</h2>
           </div>
-          <button onclick="switchView('home')" class="text-xs text-[#A39E93] underline">トップへ戻る</button>
+          <button onclick="switchView('home')" class="text-xs text-[#A39E93] underline">新しい予約を作る</button>
         </div>
 
+        <div id="invite-role-guide" class="rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-4 space-y-3" aria-live="polite"></div>
+        <button type="button" id="refresh-booking-btn" onclick="refreshCurrentBooking()" class="text-xs underline text-[#D4AF37]">お相手の手続き状況を更新</button>
+        <p id="refresh-booking-status" class="text-xs text-[#C8C3B8]" role="status"></p>
         <!-- 予約内容のサマリー（料金・待ち合わせ方法含む） -->
         <div id="invite-summary" class="bg-[#121215] rounded-xl p-4 text-xs space-y-2 border border-[#D4AF37]/30">
         </div>
@@ -349,37 +359,46 @@
         </div>
 
         <!-- URL共有ボックス -->
-        <div class="space-y-2">
-          <p class="text-xs font-bold text-[#D4AF37]">STEP 1：お相手様に下記URLを送ってください</p>
+        <div id="applicant-share-box" class="space-y-3 hidden">
+          <p class="text-sm font-bold text-[#D4AF37]">申込者の操作：参加者用URLをLINEで送る</p>
           <p class="text-xs text-[#A39E93]">LINEやアプリのメッセージでURLを共有し、お相手様にも<strong>料金・待ち合わせ方法の確認</strong>と<strong>運転免許証・顔写真の提出</strong>を行ってもらいます。</p>
           <div class="flex gap-2">
             <input type="text" id="invite-url-box" readonly
-              class="flex-1 bg-[#121215] border border-[#D4AF37]/40 rounded-xl px-3 py-2.5 text-xs text-[#F5F2EB]">
+              class="flex-1 min-w-0 bg-[#121215] border border-[#D4AF37]/40 rounded-xl px-3 py-2.5 text-xs text-[#F5F2EB]">
             <button onclick="copyInviteUrl()" class="gold-btn px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">
-              URLコピー
+              参加者用URLをコピー
             </button>
+          </div>
+          <button type="button" onclick="copyInviteMessage()" class="w-full gold-btn rounded-xl p-3 text-sm font-bold">役割・負担額入りのLINE文をコピー</button>
+          <p class="text-xs text-[#C8C3B8]">下の「申込者用URL」はあなたが進捗を確認するためのものです。お相手には上の参加者用URLを送ってください。</p>
+          <input id="applicant-url-box" readonly aria-label="申込者用URL" class="w-full bg-[#121215] border border-white/15 rounded-xl p-3 text-xs">
+          <button type="button" onclick="copyText(document.getElementById('applicant-url-box').value)" class="text-xs underline text-[#D4AF37]">自分用の申込者用URLをコピー</button>
+          <div id="payer-share-box" class="hidden rounded-xl border border-white/15 p-3 space-y-2">
+            <p class="text-xs">別の保護者・ご家族がお支払いの場合はこちらの支払担当者用URLを送ってください。参加者用URLとは別です。</p>
+            <input id="payer-url-box" readonly aria-label="支払担当者用URL" class="w-full bg-[#121215] rounded-lg p-2 text-xs">
+            <button type="button" onclick="copyPayerMessage()" class="text-xs underline text-[#D4AF37]">支払担当者への案内文をコピー</button>
           </div>
           <p id="copy-msg" class="text-xs text-emerald-400 hidden">クリップボードにコピーしました！</p>
         </div>
 
         <!-- お相手側承認＆本人確認フォーム -->
-        <div class="pt-4 border-t border-white/10 space-y-4">
+        <div id="partner-consent-section" class="pt-4 border-t border-white/10 space-y-4 hidden">
           <div class="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-xl p-4 space-y-1.5">
-            <p class="text-xs font-bold text-[#D4AF37]">【お相手様 内容確認・本人確認書類提出フォーム】</p>
+            <p class="text-xs font-bold text-[#D4AF37]">URLを受け取ったあなたの参加手続き</p>
             <p class="text-xs text-[#C8C3B8] leading-relaxed">
               招待リンクを受け取ったお相手様は、上の枠内に記載された<strong>「日時」「会場」「当日の会う方法」「料金・お支払い負担」</strong>をご確認のうえ、<strong>運転免許証とご本人の顔写真をアップロード</strong>して参加同意を行ってください。
             </p>
           </div>
 
           <div id="partner-agreed-box" class="hidden bg-emerald-950/50 border border-emerald-500/40 rounded-xl p-4 text-center space-y-2">
-            <p class="text-sm font-bold text-emerald-300">✓ お相手様の確認同意および本人確認書類（免許証・顔写真）の提出が完了しました！</p>
-            <p class="text-xs text-[#C8C3B8]">クレジットカード決済（Stripe）完了後、正式にコンシェルジュ手配が確定いたします。</p>
+            <p class="text-sm font-bold text-emerald-300">✓ あなたの書類提出・参加同意を受け付けました</p>
+            <p class="text-xs text-[#C8C3B8]">参加同意だけでは決済は完了しません。あなたの負担額と次の操作を下で確認してください。</p>
           </div>
 
           <form id="partner-form" onsubmit="submitPartnerConsent(event)" class="space-y-4">
             <!-- 確認チェック項目 -->
             <div class="bg-[#121215] border border-white/15 rounded-xl p-4 space-y-2.5">
-              <p class="text-xs font-bold text-[#F5F2EB]">お相手様 事前確認チェック（すべて必須）</p>
+              <p class="text-xs font-bold text-[#F5F2EB]">あなた（URLを受け取った人）の確認チェック（すべて必須）</p>
               <label class="flex items-start gap-2.5 text-xs text-[#C8C3B8] cursor-pointer">
                 <input type="checkbox" id="partner_check_meeting" required class="mt-0.5 shrink-0">
                 <span>上記の<strong>「当日の会う方法（待ち合わせ場所・免許証確認と写真撮影後に入店する流れ）」</strong>および<strong>15分退店ルール</strong>を確認しました。</span>
@@ -396,19 +415,19 @@
 
             <!-- お相手様の運転免許証・顔写真アップロード（必須） -->
             <div class="space-y-2">
-              <p class="text-xs font-bold text-[#D4AF37]">お相手様の運転免許証・顔写真の事前提出（必須）</p>
+              <p class="text-xs font-bold text-[#D4AF37]">あなた（URLを受け取った人）の運転免許証・顔写真の提出（必須）</p>
               <p class="text-[11px] text-[#A39E93] leading-relaxed">
                 双方の安全確保のため、お相手様も「運転免許証」と「ご本人の顔写真」の提出が必須です。<span class="text-[#D6D1C7]">※提出いただいた画像は本人確認および当日の安全確保のみに使用し、サービス終了後、60日以内に完全削除いたします。事故等のあった場合にそなえて60日という期限を設けています。</span>
               </p>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div class="bg-[#121215] border border-white/15 rounded-xl p-3 space-y-2">
-                  <label class="block text-xs font-medium text-[#F5F2EB]">お相手様の運転免許証（必須）</label>
+                  <label class="block text-xs font-medium text-[#F5F2EB]">あなたの運転免許証（必須）</label>
                   <input type="file" id="partner_id_card_file" accept="image/*" required onchange="previewImage(this, 'partner-id-card-preview')"
                     class="w-full text-[11px] text-[#C8C3B8] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#D4AF37]/20 file:text-[#D4AF37]">
                   <img id="partner-id-card-preview" alt="お相手様運転免許証プレビュー" class="hidden w-full h-28 object-cover rounded-lg border border-white/10">
                 </div>
                 <div class="bg-[#121215] border border-white/15 rounded-xl p-3 space-y-2">
-                  <label class="block text-xs font-medium text-[#F5F2EB]">お相手様のご本人顔写真（必須）</label>
+                  <label class="block text-xs font-medium text-[#F5F2EB]">あなたの顔写真（必須）</label>
                   <input type="file" id="partner_face_photo_file" accept="image/*" required onchange="previewImage(this, 'partner-face-photo-preview')"
                     class="w-full text-[11px] text-[#C8C3B8] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#D4AF37]/20 file:text-[#D4AF37]">
                   <img id="partner-face-photo-preview" alt="お相手様顔写真プレビュー" class="hidden w-full h-28 object-cover rounded-lg border border-white/10">
@@ -419,7 +438,7 @@
             <!-- お相手様の連絡先（電話番号も必須） -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label class="block text-[11px] text-[#A39E93] mb-1">お相手様のお名前（ニックネーム可）</label>
+                <label class="block text-[11px] text-[#A39E93] mb-1">あなたのお名前（ニックネーム可）</label>
                 <input type="text" id="partner_name" required placeholder="例：六甲 花子"
                   class="w-full bg-[#121215] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm">
               </div>
@@ -436,19 +455,21 @@
             </div>
 
             <button type="submit" id="partner-submit-btn" class="w-full gold-btn font-bold py-3.5 rounded-xl text-xs shadow-lg transition">
-              書類を提出し、料金・会う方法に同意して参加を確定する
+              自分の書類を提出し、参加に同意する（ここでは決済されません）
             </button>
           </form>
         </div>
 
-        <!-- クレジット決済案内 -->
-        <div class="pt-4 border-t border-white/10 space-y-2">
-          <p class="text-xs font-bold text-[#D4AF37]">STEP 2：クレジットカード決済（Stripe）</p>
-          <p id="stripe-guide-text" class="text-xs text-[#A39E93]">選択されたお支払い形態に合わせてStripeの決済ページへ進みます。</p>
-          <button type="button" onclick="openStripePayment()"
-            class="w-full bg-white text-[#121215] font-bold py-3 rounded-xl text-xs hover:bg-[#F5F2EB] transition">
-            クレジットカードで決済する（Stripe）
-          </button>
+        <!-- 閲覧者ごとの決済案内 -->
+        <div id="payment-panel" class="pt-4 border-t border-white/10 space-y-3" aria-live="polite">
+          <p class="text-sm font-bold text-[#D4AF37]">あなたのお支払い</p>
+          <p id="payment-amount" class="text-2xl font-bold"></p>
+          <p id="stripe-guide-text" class="text-sm text-[#C8C3B8]"></p>
+          <p id="payment-verification" class="text-xs text-amber-300"></p>
+          <button type="button" id="stripe-pay-btn" onclick="openStripePayment()" disabled
+            class="hidden w-full bg-white text-[#121215] font-bold py-3 rounded-xl text-sm disabled:opacity-50"></button>
+          <button type="button" id="stripe-retry-btn" onclick="retryStripePayment()" class="hidden text-xs underline text-[#D4AF37]">決済を中断した場合の再開</button>
+          <p class="text-xs text-[#A39E93]">追加飲食代は当日各自精算です。支払済みか不明な場合は、再決済せず運営（080-9168-6358）へ予約コードを伝えて確認してください。</p>
         </div>
       </div>
     </section>
@@ -458,7 +479,7 @@
       <div class="card-dark rounded-2xl p-6 space-y-6 text-xs text-[#C8C3B8] leading-relaxed">
         <div class="flex items-center justify-between border-b border-white/10 pb-3">
           <h2 class="font-serif-jp text-lg font-bold text-[#F5F2EB]">特定商取引法に基づく表記・利用規約</h2>
-          <button onclick="switchView('home')" class="text-xs text-[#D4AF37] underline">予約画面へ戻る</button>
+          <button onclick="switchView(currentBooking ? 'invite' : 'home')" class="text-xs text-[#D4AF37] underline">手続き中の画面へ戻る</button>
         </div>
 
         <div class="space-y-2">
@@ -544,10 +565,16 @@
       guardian: 'https://buy.stripe.com/aFaeVcdGD8zB9gh57cgnK00'  // 保護者負担用のPayment Link URL
     };
 
+    let viewerRole = 'applicant';
     let currentBooking = null;
     let currentBasePrice = 5000;
 
     window.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      const inviteCode = params.get('invite');
+      viewerRole = inviteCode ? (['applicant', 'payer'].includes(params.get('role')) ? params.get('role') : 'partner') : 'applicant';
+      if (inviteCode) switchView('invite');
+      updateBookingPaymentGuide();
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const yyyy = tomorrow.getFullYear();
@@ -556,16 +583,12 @@
       document.getElementById('booking_date').value = `${yyyy}-${mm}-${dd}`;
       updateTimeSlots();
 
-      const { data } = await db.from('service_settings').select('*').eq('id', 1).single();
-      if (data && data.base_price) {
-        applyPriceUI(data.base_price);
-      }
+      if (inviteCode) await loadBookingByInvite(inviteCode);
+      try {
+        const { data } = await db.from('service_settings').select('*').eq('id', 1).single();
+        if (data && data.base_price) applyPriceUI(data.base_price);
+      } catch (error) { console.warn('料金設定を取得できませんでした'); }
 
-      const params = new URLSearchParams(window.location.search);
-      const inviteCode = params.get('invite');
-      if (inviteCode) {
-        await loadBookingByInvite(inviteCode);
-      }
     });
 
     function previewImage(input, imgId) {
@@ -602,6 +625,7 @@
       document.getElementById('admin-price-input').value = price;
       document.querySelectorAll('.price-full').forEach(el => el.textContent = price.toLocaleString());
       document.querySelectorAll('.price-half').forEach(el => el.textContent = Math.floor(price / 2).toLocaleString());
+      updateBookingPaymentGuide();
     }
 
     function updateTimeSlots() {
@@ -629,6 +653,7 @@
       if (type === 'guardian') {
         document.querySelector('input[name="payment_type"][value="guardian"]').checked = true;
       }
+      updateBookingPaymentGuide();
     }
 
     function switchView(viewName) {
@@ -683,6 +708,8 @@
         }
 
         currentBooking = data;
+        viewerRole = 'applicant';
+        window.history.replaceState(null, '', bookingUrl(data, 'applicant'));
         renderInviteView(data);
         switchView('invite');
       } catch (err) {
@@ -693,86 +720,187 @@
       }
     }
 
+    function yen(value) { return Number(value).toLocaleString('ja-JP') + '円'; }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+    }
+
+    function bookingUrl(b, role) {
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.searchParams.set('invite', b.invite_code);
+      url.searchParams.set('role', role);
+      return url.href;
+    }
+
+    function paymentDuty(b, role) {
+      const total = Number(b.plan_price);
+      if (b.payment_type === 'split') return role === 'payer' ? 0 : total / 2;
+      if (b.payment_type === 'full') return role === 'applicant' ? total : 0;
+      if (b.payment_type === 'guardian') {
+        return role === 'payer' || (role === 'applicant' && b.user_type === 'guardian') ? total : 0;
+      }
+      return null;
+    }
+
+    function updateBookingPaymentGuide() {
+      const type = document.querySelector('input[name="payment_type"]:checked').value;
+      const guardian = document.querySelector('input[name="user_type"]:checked').value === 'guardian';
+      const total = yen(currentBasePrice), half = yen(currentBasePrice / 2);
+      const text = type === 'split'
+        ? `あなた（申込者）：${half} ／ URLを受け取る人：${half}。双方の参加手続き後、それぞれが1回ずつ決済します。`
+        : type === 'full'
+        ? `あなた（申込者）：${total} ／ URLを受け取る人：0円・サービス料金の支払い不要。双方の参加手続き後、あなたが1回だけ決済します。`
+        : `支払担当の保護者・ご家族：${total} ／ URLを受け取る参加者：0円・サービス料金の支払い不要。${guardian ? '申込者であるあなたが支払担当です。別のご家族が支払う場合は、申込み後の支払担当者用URLを送ってください。' : '申込み後に支払担当者用URLを別途送り、どなたが支払うかを確認してください。'}`;
+      document.getElementById('booking-payment-guide').textContent = text + ' このフォームの送信では決済されません。';
+    }
+
     async function loadBookingByInvite(code) {
-      const { data } = await db.from('bookings').select('*').eq('invite_code', code).single();
-      if (data) {
+      try {
+        const { data, error } = await db.from('bookings').select('*').eq('invite_code', code).single();
+        if (error || !data) throw new Error('予約が見つからないか、読み込めませんでした。');
         currentBooking = data;
         renderInviteView(data);
         switchView('invite');
+        return true;
+      } catch (error) {
+        if (!currentBooking) {
+          document.getElementById('invite-role-badge').textContent = '予約を表示できません';
+          document.getElementById('invite-role-title').textContent = '専用URLを確認してください';
+          document.getElementById('invite-role-guide').textContent = '予約を読み込めませんでした。届いたURLを省略せずに開き直してください。新しい予約や支払いをする前に、URLを送った方または運営（080-9168-6358）へ確認してください。';
+          document.getElementById('payment-panel').classList.add('hidden');
+          document.getElementById('refresh-booking-btn').classList.add('hidden');
+        }
+        return false;
       }
+    }
+
+    async function refreshCurrentBooking() {
+      if (!currentBooking) return;
+      const btn = document.getElementById('refresh-booking-btn');
+      btn.disabled = true;
+      const ok = await loadBookingByInvite(currentBooking.invite_code);
+      document.getElementById('refresh-booking-status').textContent = ok ? '参加手続きの状況を更新しました。支払い状況は運営で確認します。' : '更新できませんでした。通信状態を確認して再度お試しください。';
+      btn.disabled = false;
+    }
+
+    function paymentAttemptKey() { return `kanpai-payment-opened:${currentBooking.invite_code}:${viewerRole}`; }
+    const paymentAttempts = new Set();
+    function hasPaymentAttempt() {
+      try { return paymentAttempts.has(paymentAttemptKey()) || sessionStorage.getItem(paymentAttemptKey()) === '1'; }
+      catch { return paymentAttempts.has(paymentAttemptKey()); }
     }
 
     function renderInviteView(b) {
-      const halfPrice = Math.floor(b.plan_price / 2).toLocaleString();
-      const fullPrice = b.plan_price.toLocaleString();
-
-      const payLabel = b.payment_type === 'full'
-        ? `申込者様が全額お支払い（${fullPrice}円 ／ お相手様のご負担：0円）`
-        : b.payment_type === 'split'
-        ? `お二人で折半（各自 ${halfPrice}円 ずつカード決済）`
-        : `保護者・ご家族様がお支払い（${fullPrice}円 ／ お相手様のご負担：0円）`;
-
-      const applicantDocStatus = (b.id_card_url && b.face_photo_url)
-        ? '提出済み（運転免許証・顔写真）'
-        : '削除済み / 未提出';
-
-      const partnerDocStatus = (b.partner_id_card_url && b.partner_face_photo_url)
-        ? '提出済み（運転免許証・顔写真）'
-        : b.partner_agreed ? '確認済み（画像削除済）' : '未提出（下のフォームから提出必須）';
-
+      const sender = viewerRole === 'applicant', partner = viewerRole === 'partner';
+      const amount = paymentDuty(b, viewerRole);
+      const total = yen(b.plan_price), half = yen(Number(b.plan_price) / 2);
+      const payer = b.payment_type === 'split' ? `申込者と招待された参加者が各${half}`
+        : b.payment_type === 'full' ? `申込者が全額${total}` : `支払担当の保護者・ご家族が全額${total}`;
+      const name = escapeHtml(b.applicant_name);
+      document.getElementById('invite-role-badge').textContent = sender ? 'URLを送る人｜申込者' : partner ? 'URLを受け取った人｜招待された参加者' : '支払担当者｜保護者・ご家族';
+      document.getElementById('invite-role-title').textContent = sender ? 'あなたは予約を申し込んだ方です' : partner ? 'あなたは招待された参加者です' : 'あなたはサービス料金の支払担当です';
+      const next = sender
+        ? `あなたの仮申込みは受付済みです。下の参加者用URLをLINEでお相手に送り、お相手自身の書類提出・参加同意をお待ちください。${b.partner_agreed ? 'お相手の参加手続きは完了しています。' : 'お相手の参加手続きはまだです。'}`
+        : partner ? `${name} 様が予約を申し込んでいます。新しい申込みは不要です。${b.partner_agreed ? 'この予約の参加同意・書類提出は受付済みです。' : 'あなた自身の名前・連絡先・書類を下のフォームに入力し、参加に同意してください。'}`
+        : `${name} 様の予約の支払い用ページです。参加者の申込みや書類提出は不要です。全額を支払う方を申込者と確認し、お一人が1回だけ決済してください。`;
+      document.getElementById('invite-role-guide').innerHTML = `<p class="text-sm font-bold">${amount === null ? '負担額を確認できません。運営へ確認してください。' : amount === 0 ? 'あなたのサービス料金：0円（支払い不要）' : `あなたの負担額：${yen(amount)}（税込）`}</p><p class="text-sm leading-relaxed">${next}</p><p class="text-xs text-[#C8C3B8]">予約全体のお支払い：${payer}。仮申込み・参加同意だけでは課金されません。</p>`;
       document.getElementById('invite-summary').innerHTML = `
-        <p class="text-[#D4AF37] font-bold border-b border-white/10 pb-1.5 mb-1">【ご予約内容・料金・待ち合わせ方法の確認】</p>
-        <p><span class="text-[#A39E93]">予約コード：</span><strong class="text-[#D4AF37]">${b.invite_code}</strong></p>
-        <p><span class="text-[#A39E93]">日時：</span><strong class="text-[#F5F2EB]">${b.booking_date} ${b.time_slot}〜（15分間）</strong></p>
-        <p><span class="text-[#A39E93]">会場：</span>大衆酒場 どんがめ 六甲道店（JR六甲道）</p>
-        <p><span class="text-[#A39E93]">当日の会う方法：</span><strong class="text-[#F5F2EB]">${b.meeting_method || '① 店の前で4人待ち合わせ'}</strong></p>
-        <p><span class="text-[#A39E93]">料金・お支払い：</span><strong class="text-[#D4AF37]">${payLabel}</strong></p>
-        <p><span class="text-[#A39E93]">申込者様：</span>${b.applicant_name} 様（事前書類：${applicantDocStatus}）</p>
-        <p><span class="text-[#A39E93]">お相手様書類：</span><span class="${b.partner_agreed ? 'text-emerald-300' : 'text-amber-300'}">${partnerDocStatus}</span></p>
-      `;
+        <p class="text-[#D4AF37] font-bold">同じ予約の内容</p>
+        <p>予約コード：<strong>${escapeHtml(b.invite_code)}</strong></p>
+        <p>日時：${escapeHtml(b.booking_date)} ${escapeHtml(b.time_slot)}〜（15分間）</p>
+        <p>会場：大衆酒場 どんがめ 六甲道店</p>
+        <p>待ち合わせ：${escapeHtml(b.meeting_method || '① 店の前で4人待ち合わせ')}</p>
+        <p>URLを送る人（申込者）：${name} 様</p>
+        <p>URLを受け取る人（参加者）：${b.partner_agreed ? escapeHtml(b.partner_name) + ' 様／書類提出・参加同意受付済み' : '書類提出・参加同意待ち'}</p>
+        <p>サービス料金合計：${total}（税込）／負担：${payer}</p>
+        <p>手配状況：${b.partner_agreed ? '双方の参加手続き受付済み。必要な決済を運営で確認後に手配確定。' : 'お相手の参加手続き待ち。まだ手配は確定していません。'}</p>`;
+      document.getElementById('partner-price-confirm-text').textContent = b.payment_type === 'split'
+        ? `私（URLを受け取った人）はサービス料金${half}を負担し、書類提出後に自分でカード決済することに同意します。この同意送信では決済されません。`
+        : `私（URLを受け取った人）のサービス料金は0円・支払い不要で、${payer}を負担することを確認しました。これは支払い完了を示すものではありません。`;
+      document.getElementById('applicant-share-box').classList.toggle('hidden', !sender);
+      document.getElementById('partner-consent-section').classList.toggle('hidden', !partner);
+      document.getElementById('payer-share-box').classList.toggle('hidden', b.payment_type !== 'guardian');
+      document.getElementById('invite-url-box').value = bookingUrl(b, 'partner');
+      document.getElementById('applicant-url-box').value = bookingUrl(b, 'applicant');
+      document.getElementById('payer-url-box').value = bookingUrl(b, 'payer');
+      document.getElementById('partner-agreed-box').classList.toggle('hidden', !b.partner_agreed);
+      document.getElementById('partner-form').classList.toggle('hidden', !!b.partner_agreed);
+      document.getElementById('payment-panel').classList.remove('hidden');
+      renderPaymentPanel();
+    }
 
-      const priceConfirmEl = document.getElementById('partner-price-confirm-text');
-      const stripeGuideEl = document.getElementById('stripe-guide-text');
-      if (b.payment_type === 'split') {
-        priceConfirmEl.innerHTML = `料金は<strong>お二人で折半（お一人あたり ${halfPrice}円・税込）</strong>であることを確認し、同意します。`;
-        stripeGuideEl.textContent = `※「お二人で折半」のため、申込者様・お相手様それぞれが ${halfPrice}円 のカード決済を行います。`;
-      } else {
-        priceConfirmEl.innerHTML = `料金（${fullPrice}円）は<strong>申込者様（または保護者様）側でお支払い済み・負担</strong>であることを確認し、同意します。`;
-        stripeGuideEl.textContent = `※申込者様（または保護者様）側で全額（${fullPrice}円）をお支払いいただくプランです。`;
-      }
-
-      const baseUrl = window.location.origin + window.location.pathname;
-      document.getElementById('invite-url-box').value = `${baseUrl}?invite=${b.invite_code}`;
-
-      if (b.partner_agreed) {
-        document.getElementById('partner-agreed-box').classList.remove('hidden');
-        document.getElementById('partner-form').classList.add('hidden');
-      } else {
-        document.getElementById('partner-agreed-box').classList.add('hidden');
-        document.getElementById('partner-form').classList.remove('hidden');
-      }
+    function renderPaymentPanel() {
+      const b = currentBooking, amount = paymentDuty(b, viewerRole);
+      const attempted = hasPaymentAttempt();
+      // 現在の固定Stripeリンクの価格と異なる予約は決済を開始しない。
+      const configured = Number(b.plan_price) === 5000 && amount > 0;
+      const canPay = amount > 0 && b.partner_agreed && configured && !attempted;
+      document.getElementById('payment-amount').textContent = amount === null ? '運営に確認してください' : amount === 0 ? '0円・支払い不要' : `${yen(amount)}（税込）`;
+      document.getElementById('stripe-guide-text').textContent = amount === null
+        ? '負担区分を確認できません。決済せず運営へお問い合わせください。'
+        : amount === 0
+        ? (viewerRole === 'partner' ? (b.payment_type === 'full' ? '申込者が全額負担します。あなたは自分の書類提出・参加同意だけで完了です。' : '支払担当者が負担します。あなたのサービス料金の決済は不要です。') : '別の支払担当者が全額負担します。支払担当者用URLを送り、どなたが支払うかを確認してください。')
+        : !b.partner_agreed ? '今はお支払いをお待ちください。招待された参加者の書類提出・参加同意後、このページの「手続き状況を更新」から決済に進めます。'
+        : !configured ? '予約料金とカード決済ページの設定を運営で確認する必要があります。決済せず運営へお問い合わせください。'
+        : attempted ? 'この端末で決済ページを開きました。Stripeの完了画面や領収メールを確認してください。支払済みの方は再決済不要です。'
+        : `あなたが${yen(amount)}を1回決済してください。${b.payment_type === 'split' ? 'お相手も自分の画面から半額を決済します。' : 'お相手の決済は不要です。'}すでに支払った方は再決済しないでください。`;
+      document.getElementById('payment-verification').textContent = '支払い完了の確認：運営で確認します。支払済みの場合も、この画面の表示は自動では切り替わりません。';
+      const btn = document.getElementById('stripe-pay-btn');
+      btn.classList.toggle('hidden', !(amount > 0));
+      btn.disabled = !canPay;
+      btn.textContent = attempted ? '決済ページを開きました（再決済にご注意ください）' : !b.partner_agreed ? '参加手続き完了後にお支払いできます' : !configured ? '決済設定の確認待ち' : `私の負担分 ${yen(amount)}をカードで支払う`;
+      document.getElementById('stripe-retry-btn').classList.toggle('hidden', !(attempted && amount > 0 && b.partner_agreed && configured));
     }
 
     function openStripePayment() {
-      const payType = currentBooking?.payment_type || 'full';
-      const targetUrl = STRIPE_PAYMENT_LINKS[payType] || STRIPE_PAYMENT_LINKS.full;
-      if (!targetUrl) {
-        alert('Stripeの支払いリンクURLが未設定です。Stripeで支払いリンクを作成後、コード内の STRIPE_PAYMENT_LINKS に設定してください。');
-        return;
-      }
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      const b = currentBooking;
+      if (!b || !(paymentDuty(b, viewerRole) > 0) || !b.partner_agreed || Number(b.plan_price) !== 5000 || hasPaymentAttempt()) return;
+      const url = new URL(STRIPE_PAYMENT_LINKS[b.payment_type]);
+      // 予約コードと役割を決済の照合に使う。メールアドレス等はURLに含めない。
+      url.searchParams.set('client_reference_id', `${b.invite_code}_${viewerRole}`);
+      const opened = window.open(url.href, '_blank');
+      if (!opened) { alert('決済ページを開けませんでした。ブラウザのポップアップ設定を確認してください。'); return; }
+      opened.opener = null;
+      paymentAttempts.add(paymentAttemptKey());
+      try { sessionStorage.setItem(paymentAttemptKey(), '1'); } catch {}
+      renderPaymentPanel();
     }
 
-    function copyInviteUrl() {
-      const input = document.getElementById('invite-url-box');
-      input.select();
-      navigator.clipboard.writeText(input.value);
-      document.getElementById('copy-msg').classList.remove('hidden');
+    function retryStripePayment() {
+      if (!confirm('Stripeの完了画面・領収メールを確認してください。支払いが完了していない場合だけ再開します。不明な場合はキャンセルして運営へ確認してください。未払いで間違いありませんか？')) return;
+      paymentAttempts.delete(paymentAttemptKey());
+      try { sessionStorage.removeItem(paymentAttemptKey()); } catch {}
+      openStripePayment();
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        const msg = document.getElementById('copy-msg');
+        msg.textContent = 'コピーしました。LINEのメッセージ欄に貼り付けて送信してください。';
+        msg.classList.remove('hidden');
+      } catch { prompt('コピーできない場合は、以下の文を長押ししてコピーしてください。', text); }
+    }
+
+    function copyInviteUrl() { return copyText(document.getElementById('invite-url-box').value); }
+
+    function copyInviteMessage() {
+      const b = currentBooking;
+      if (!b) return;
+      const cost = b.payment_type === 'split' ? `あなたの負担は${yen(Number(b.plan_price) / 2)}です。書類提出・参加同意後、ご自身でカード決済してください。` : `あなたのサービス料金は0円・支払い不要です。${b.payment_type === 'full' ? '私（申込者）' : '支払担当の保護者・家族'}が全額負担します。`;
+      return copyText(`【乾杯コンシェルジュ・参加のご案内】\n私（${b.applicant_name}）が予約を申し込みました。\n${b.booking_date} ${b.time_slot}〜／どんがめ六甲道店\nあなたは招待された参加者です。新しい予約の申込みは不要です。\n${cost}\n下の参加者用URLから、あなた自身の連絡先・運転免許証・顔写真を提出して参加に同意してください。URLを開くだけでは課金されません。\n${bookingUrl(b, 'partner')}`);
+    }
+
+    function copyPayerMessage() {
+      const b = currentBooking;
+      if (!b || b.payment_type !== 'guardian') return;
+      return copyText(`【乾杯コンシェルジュ・支払担当者へのお願い】\n申込者：${b.applicant_name}\n予約コード：${b.invite_code}\n${b.booking_date} ${b.time_slot}〜\nサービス料金${yen(b.plan_price)}の全額負担をお願いします。参加者の書類提出・同意が完了した後に、下の支払担当者用URLからお一人が1回だけ決済してください。すでに支払済みの場合は再決済不要です。\n${bookingUrl(b, 'payer')}`);
     }
 
     async function submitPartnerConsent(e) {
       e.preventDefault();
-      if (!currentBooking) return;
+      if (!currentBooking || viewerRole !== 'partner' || currentBooking.partner_agreed) return;
 
       const partnerIdFile = document.getElementById('partner_id_card_file').files[0];
       const partnerFaceFile = document.getElementById('partner_face_photo_file').files[0];
@@ -817,7 +945,7 @@
         alert('登録エラー: ' + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = '書類を提出し、料金・会う方法に同意して参加を確定する';
+        btn.textContent = '自分の書類を提出し、参加に同意する（ここでは決済されません）';
       }
     }
 
