@@ -537,11 +537,11 @@
     const ADMIN_PASSWORD = 'rokko2026!';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Stripe支払いリンク設定用（発行したURLを貼り付けてください）
+    // Stripe支払いリンク設定済み
     const STRIPE_PAYMENT_LINKS = {
-      full: '',     // 5,000円（全額・保護者用）のPayment Link URL
-      split: '',    // 2,500円（折半用）のPayment Link URL
-      guardian: ''  // 保護者負担用のPayment Link URL（空ならfullを使用）
+      full: 'https://buy.stripe.com/aFaeVcdGD8zB9gh57cgnK00',     // 5,000円（全額・保護者用）のPayment Link URL
+      split: 'https://buy.stripe.com/4gM3cucCz3fhgIJ57cgnK01',    // 2,500円（折半用）のPayment Link URL
+      guardian: 'https://buy.stripe.com/aFaeVcdGD8zB9gh57cgnK00'  // 保護者負担用のPayment Link URL
     };
 
     let currentBooking = null;
