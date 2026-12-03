@@ -23,7 +23,7 @@
 
 ## 現在の接続状況・次の作業
 
-1. Supabase：ChatGPTへの接続が未確認。既存プロジェクトrefは `hhxkpjvjhqwxupasbfne`。
+1. Supabase：接続済み。既存プロジェクトrefは `hhxkpjvjhqwxupasbfne`。利用者の明示許可後、`kanpai_automation_private_ledger` を適用済み。既存予約5件を保持し、非公開台帳9個・処理6個を追加。新規台帳への公開権限0件、処理の一般利用者向け実行権限0件、サーバーの実行権限6件を検証済み。既存公開サイト用のアクセス制限は切替前のまま。
 2. Stripe：ChatGPTへの接続が未確認。既存Payment Linksの本番商品を削除・変更しない。
 3. Vercel：現在接続されているチームでは本番プロジェクトが見つからない。管理画面もログインが必要。
 4. LINE公式アカウント：利用者回答により未作成。新規作成とMessaging APIの有効化が必要。
@@ -34,7 +34,7 @@
 ## 接続後の切替手順（実装担当者用）
 
 1. 既存Supabaseの実スキーマ・RLS・Storageポリシー・バケットを読み取り確認し、バックアップを確保する。
-2. `supabase/migrations/20261204_automation.sql` をSQL Editorで適用する。
+2. `supabase/migrations/20261204_automation.sql` はSupabaseへ適用済み（`kanpai_automation_private_ledger`）。再適用前には適用履歴を確認する。
    SQL Editor：`https://supabase.com/dashboard/project/hhxkpjvjhqwxupasbfne/sql/new`
 3. プレビュー環境にはテスト用プロジェクト・Stripeテストキーを設定し、本番の個人情報を使わず検証する。
 4. `.env.example` の項目を対象Vercelプロジェクトの環境変数に登録する。
