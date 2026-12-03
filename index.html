@@ -72,7 +72,7 @@
           初対面の緊張を、<br class="md:hidden" /><span class="gold-gradient">安心の15分</span>で心地よい乾杯へ。
         </h2>
         <p class="text-sm text-[#C8C3B8] leading-relaxed mb-6">
-          マッチングアプリ・SNS・お見合い・保護者様からのご依頼まで。すでにマッチングされたお二人の初対面席に、男女ペアのコンシェルジュが同席。身分証確認と乾杯・アイスブレイクを行い、15分でスマートに退席・解散いたします。
+          マッチングアプリ・SNS・お見合い・保護者様からのご依頼まで。すでにマッチングされたお二人の初対面席に、男女ペアのコンシェルジュが同席。免許証確認・写真撮影と乾杯・アイスブレイクを行い、15分でスマートに退席・解散いたします。
         </p>
 
         <div class="grid grid-cols-3 gap-2.5 text-center">
@@ -103,15 +103,15 @@
           <div class="flex gap-3">
             <span class="w-6 h-6 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] flex items-center justify-center text-xs font-bold shrink-0">1</span>
             <div>
-              <p class="font-bold text-[#F5F2EB]">大衆酒場 どんがめ 六甲道店に集合</p>
-              <p class="text-xs text-[#A39E93] mt-0.5">JR六甲道駅すぐの明るく活気ある空間で、気負わず合流できます。</p>
+              <p class="font-bold text-[#F5F2EB]">選択した方法で待ち合わせ・合流</p>
+              <p class="text-xs text-[#A39E93] mt-0.5">店の前で4人待ち合わせ、または男女別々にコンシェルジュと待ち合わせて合流します。</p>
             </div>
           </div>
           <div class="flex gap-3">
             <span class="w-6 h-6 rounded-full bg-[#D4AF37]/20 text-[#D4AF37] flex items-center justify-center text-xs font-bold shrink-0">2</span>
             <div>
-              <p class="font-bold text-[#F5F2EB]">男女ペアコンシェルジュによる身分証確認＆乾杯</p>
-              <p class="text-xs text-[#A39E93] mt-0.5">双方の公的身分証を確認し、最初の1杯で乾杯。会話のきっかけをお作りします。</p>
+              <p class="font-bold text-[#F5F2EB]">店の前で免許証確認・写真撮影＆入店後乾杯</p>
+              <p class="text-xs text-[#A39E93] mt-0.5">店の前で運転免許証の確認と写真撮影を終えてから入店し、最初の1杯で乾杯します。</p>
             </div>
           </div>
           <div class="flex gap-3">
@@ -154,6 +154,27 @@
           </div>
         </div>
 
+        <!-- 会う方法（集合スタイル） -->
+        <div>
+          <label class="block text-xs text-[#C8C3B8] mb-2">当日の会う方法（必須）</label>
+          <div class="space-y-2.5">
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-white/15 bg-[#121215] cursor-pointer hover:border-[#D4AF37]/50 transition">
+              <input type="radio" name="meeting_method" value="① 店の前で4人待ち合わせ（店の前で免許証確認・写真撮影後に入店）" checked class="mt-0.5 shrink-0">
+              <div class="text-xs leading-relaxed">
+                <p class="font-bold text-[#F5F2EB]">① 店の前で4人が待ち合わせ</p>
+                <p class="text-[#A39E93] mt-0.5">店の前で免許証を確認、写真を撮る作業を終えてから店に入ります。</p>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-white/15 bg-[#121215] cursor-pointer hover:border-[#D4AF37]/50 transition">
+              <input type="radio" name="meeting_method" value="② 男性は男性コンシェルジュと駅で待ち合わせ・店の前で免許証確認と写真撮影後に入店／女性は女性コンシェルジュと店の前で待ち合わせ・免許証確認と写真撮影後に入店" class="mt-0.5 shrink-0">
+              <div class="text-xs leading-relaxed">
+                <p class="font-bold text-[#F5F2EB]">② 男女別々でコンシェルジュと待ち合わせ → 店の前で確認・撮影後に入店</p>
+                <p class="text-[#A39E93] mt-0.5">男性は男性コンシェルジュと駅で待ち合わせ、店の前で免許証を確認、写真を撮る作業を終えてから店に向かいます。女性は女性コンシェルジュと店の前で待ち合わせ、免許証を確認、写真を撮る作業を終えてから店に入ります。</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
         <!-- 日付と時間枠 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -171,7 +192,7 @@
 
         <!-- 支払い形態 -->
         <div>
-          <label class="block text-xs text-[#C8C3B8] mb-2">お支払い形態（クレジットカード決済）</label>
+          <label class="block text-xs text-[#C8C3B8] mb-2">お支払い形態（クレジットカード決済・Stripe）</label>
           <div class="space-y-2">
             <label class="flex items-center justify-between p-3 rounded-xl border border-white/15 bg-[#121215] cursor-pointer">
               <div class="flex items-center gap-2.5">
@@ -194,6 +215,28 @@
               </div>
               <span class="text-xs font-bold text-[#D4AF37]"><span class="price-full">5,000</span>円</span>
             </label>
+          </div>
+        </div>
+
+        <!-- 運転免許証・顔写真の事前提出（必須） -->
+        <div class="space-y-3 pt-2 border-t border-white/10">
+          <div>
+            <p class="text-xs font-bold text-[#D4AF37]">運転免許証・顔写真の事前提出（必須）</p>
+            <p class="text-[11px] text-[#A39E93] mt-0.5">安全確認のため、予約時に「運転免許証」と「ご本人の顔写真」の画像を両方アップロードしてください。</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-[#121215] border border-white/15 rounded-xl p-3 space-y-2">
+              <label class="block text-xs font-medium text-[#F5F2EB]">運転免許証の写真（必須）</label>
+              <input type="file" id="id_card_file" accept="image/*" required onchange="previewImage(this, 'id-card-preview')"
+                class="w-full text-[11px] text-[#C8C3B8] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#D4AF37]/20 file:text-[#D4AF37]">
+              <img id="id-card-preview" alt="運転免許証プレビュー" class="hidden w-full h-28 object-cover rounded-lg border border-white/10">
+            </div>
+            <div class="bg-[#121215] border border-white/15 rounded-xl p-3 space-y-2">
+              <label class="block text-xs font-medium text-[#F5F2EB]">ご本人の顔写真（必須）</label>
+              <input type="file" id="face_photo_file" accept="image/*" required onchange="previewImage(this, 'face-photo-preview')"
+                class="w-full text-[11px] text-[#C8C3B8] file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#D4AF37]/20 file:text-[#D4AF37]">
+              <img id="face-photo-preview" alt="顔写真プレビュー" class="hidden w-full h-28 object-cover rounded-lg border border-white/10">
+            </div>
           </div>
         </div>
 
@@ -226,11 +269,11 @@
 
         <div class="flex items-start gap-2 text-xs text-[#A39E93]">
           <input type="checkbox" required class="mt-0.5">
-          <span><button type="button" onclick="switchView('legal')" class="underline text-[#D4AF37]">利用規約・プライバシーポリシー・特定商取引法に基づく表記</button>に同意し、当日公的身分証を持参します。</span>
+          <span><button type="button" onclick="switchView('legal')" class="underline text-[#D4AF37]">利用規約・プライバシーポリシー・特定商取引法に基づく表記</button>に同意し、運転免許証・顔写真の事前提出および当日原本持参に同意します。</span>
         </div>
 
         <button type="submit" id="submit-btn" class="w-full gold-btn font-bold py-3.5 rounded-xl text-sm shadow-lg transition">
-          予約を仮登録して、お相手への招待リンクを発行する
+          書類を提出して予約を仮登録し、招待リンクを発行する
         </button>
       </form>
     </section>
@@ -241,7 +284,7 @@
         <div class="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              データベース保存完了
+              事前書類・予約保存完了
             </span>
             <h2 class="font-serif-jp text-xl font-bold mt-2">専用招待リンクが発行されました</h2>
           </div>
@@ -264,12 +307,12 @@
           <p id="copy-msg" class="text-xs text-emerald-400 hidden">クリップボードにコピーしました！</p>
         </div>
 
-        <!-- お相手側承認フォーム（リンクを開いた人が入力する画面） -->
+        <!-- お相手側承認フォーム -->
         <div class="pt-4 border-t border-white/10 space-y-4">
           <div class="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-xl p-4">
             <p class="text-xs font-bold text-[#D4AF37] mb-1">【お相手様 確認・同意フォーム】</p>
             <p class="text-xs text-[#C8C3B8] leading-relaxed">
-              招待リンクを受け取った方は、日時・会場（JR六甲道 どんがめ六甲道店）・15分退店ルールをご確認のうえ、下記より参加同意を行ってください。
+              招待リンクを受け取った方は、日時・会場（JR六甲道 どんがめ六甲道店）・会う方法・15分退店ルールをご確認のうえ、下記より参加同意を行ってください。
             </p>
           </div>
 
@@ -297,12 +340,12 @@
           </form>
         </div>
 
-        <!-- クレジット決済案内（Stripeリンク接続用） -->
+        <!-- クレジット決済案内 -->
         <div class="pt-4 border-t border-white/10 space-y-2">
           <p class="text-xs font-bold text-[#D4AF37]">STEP 2：クレジットカード決済（Stripe）</p>
-          <p class="text-xs text-[#A39E93]">※Stripeアカウントで作成した支払いリンクURLを設定すると、ここから直接カード決済へ進めます。</p>
-          <button onclick="alert('Stripeの本番支払いリンク（Payment Link）を作成後、このボタンに接続します。現在は予約データがSupabaseに正常保存されています。')"
-            class="w-full bg-white text-[#121215] font-bold py-3 rounded-xl text-xs">
+          <p class="text-xs text-[#A39E93]">選択されたお支払い形態に合わせてStripeの決済ページへ進みます。</p>
+          <button type="button" onclick="openStripePayment()"
+            class="w-full bg-white text-[#121215] font-bold py-3 rounded-xl text-xs hover:bg-[#F5F2EB] transition">
             クレジットカードで決済する（Stripe）
           </button>
         </div>
@@ -323,7 +366,7 @@
             <tbody class="divide-y divide-white/10">
               <tr><th class="py-2 w-32 text-[#F5F2EB]">屋号・サービス名</th><td class="py-2">乾杯コンシェルジュ はじめの一歩</td></tr>
               <tr><th class="py-2 text-[#F5F2EB]">運営責任者</th><td class="py-2">※公開前にご自身の氏名・連絡先・所在地を記載してください</td></tr>
-              <tr><th class="py-2 text-[#F5F2EB]">役務の内容</th><td class="py-2">すでに知り合った当事者間の初対面待ち合わせにおける、指定店舗での立会い・本人確認補助・乾杯同席サポート（15分間）。※異性の紹介・マッチング斡旋は一切行いません。</td></tr>
+              <tr><th class="py-2 text-[#F5F2EB]">役務の内容</th><td class="py-2">すでに知り合った当事者間の初対面待ち合わせにおける、指定店舗での立会い・本人確認（運転免許証・顔写真）・乾杯同席サポート（15分間）。※異性の紹介・マッチング斡旋は一切行いません。</td></tr>
               <tr><th class="py-2 text-[#F5F2EB]">利用料金</th><td class="py-2">1回（15分）5,000円（税込）※対象者2名およびコンシェルジュ2名のファーストドリンク各1杯分を含みます。追加飲食代は各自現地精算となります。</td></tr>
               <tr><th class="py-2 text-[#F5F2EB]">支払方法・時期</th><td class="py-2">クレジットカード決済（Stripe）。予約確定時（前払い）。</td></tr>
               <tr><th class="py-2 text-[#F5F2EB]">キャンセル規定</th><td class="py-2">実施日前日17:00まで：無料（全額返金）／前日17:00以降〜当日・無断キャンセル：料金の100%</td></tr>
@@ -335,7 +378,7 @@
           <h3 class="font-bold text-[#D4AF37] text-sm">2. 利用規約（抜粋）</h3>
           <ul class="list-disc pl-5 space-y-1">
             <li>当サービスはJR六甲道「大衆酒場 どんがめ 六甲道店」にて15分間同席し、15分経過時に全員で一度退店する形式をとります。</li>
-            <li>当日は公的身分証明書（運転免許証・マイナンバーカード等）をご提示いただきます。18歳未満の方（高校生含む）はご利用いただけません。</li>
+            <li>事前提出および当日原本確認のため、運転免許証と顔写真の提出が必須となります。18歳未満の方（高校生含む）はご利用いただけません。</li>
             <li>退店後の当事者間の交際・行動・トラブルについて、当方は一切の責任を負いません。</li>
           </ul>
         </div>
@@ -385,14 +428,20 @@
     // あなたのSupabase接続情報（設定済み）
     const SUPABASE_URL = 'https://hhxkpjvjhqwxupasbfne.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_ihSAfPE8LB7fNhY5BC4BMA_zO1f1otX';
+    const STORAGE_BUCKET = 'id-verifications';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Stripe支払いリンク設定用（発行したURLを貼り付けてください）
+    const STRIPE_PAYMENT_LINKS = {
+      full: '',     // 5,000円（全額・保護者用）のPayment Link URL
+      split: '',    // 2,500円（折半用）のPayment Link URL
+      guardian: ''  // 保護者負担用のPayment Link URL（空ならfullを使用）
+    };
 
     let currentBooking = null;
     let currentBasePrice = 5000;
 
-    // 初期読み込み
     window.addEventListener('DOMContentLoaded', async () => {
-      // 明日をデフォルト日付にセット
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const yyyy = tomorrow.getFullYear();
@@ -401,19 +450,45 @@
       document.getElementById('booking_date').value = `${yyyy}-${mm}-${dd}`;
       updateTimeSlots();
 
-      // DBから基本料金を取得
       const { data } = await db.from('service_settings').select('*').eq('id', 1).single();
       if (data && data.base_price) {
         applyPriceUI(data.base_price);
       }
 
-      // URLに ?invite=xxx が付いている場合は招待画面を直接開く
       const params = new URLSearchParams(window.location.search);
       const inviteCode = params.get('invite');
       if (inviteCode) {
         await loadBookingByInvite(inviteCode);
       }
     });
+
+    function previewImage(input, imgId) {
+      const img = document.getElementById(imgId);
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          img.src = e.target.result;
+          img.classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+      }
+    }
+
+    async function uploadVerificationFile(file, folderCode, label) {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const filePath = `${folderCode}/${label}_${Date.now()}.${ext}`;
+      const { error } = await db.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, { upsert: false });
+
+      if (error) {
+        throw new Error(`${label}のアップロードに失敗しました: ${error.message}`);
+      }
+      return filePath;
+    }
 
     function applyPriceUI(price) {
       currentBasePrice = price;
@@ -423,14 +498,13 @@
       document.querySelectorAll('.price-half').forEach(el => el.textContent = Math.floor(price / 2).toLocaleString());
     }
 
-    // 平日(17:00-19:00) / 土日(13:00-19:00) の時間枠切替
     function updateTimeSlots() {
       const dateVal = document.getElementById('booking_date').value;
       const select = document.getElementById('time_slot');
       select.innerHTML = '';
       if (!dateVal) return;
 
-      const day = new Date(dateVal).getDay(); // 0:日, 6:土
+      const day = new Date(dateVal).getDay();
       const isWeekend = (day === 0 || day === 6);
       const slots = isWeekend
         ? ['13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30']
@@ -459,40 +533,60 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 予約登録（Supabaseへ保存）
     async function submitBooking(e) {
       e.preventDefault();
-      const btn = document.getElementById('submit-btn');
-      btn.disabled = true;
-      btn.textContent = '登録中...';
+      const idCardInput = document.getElementById('id_card_file');
+      const facePhotoInput = document.getElementById('face_photo_file');
+      const idCardFile = idCardInput.files[0];
+      const facePhotoFile = facePhotoInput.files[0];
 
-      const inviteCode = 'hitoippo-' + Math.random().toString(36).substring(2, 8);
-      const payload = {
-        invite_code: inviteCode,
-        user_type: document.querySelector('input[name="user_type"]:checked').value,
-        booking_date: document.getElementById('booking_date').value,
-        time_slot: document.getElementById('time_slot').value,
-        applicant_name: document.getElementById('applicant_name').value,
-        applicant_phone: document.getElementById('applicant_phone').value,
-        applicant_email: document.getElementById('applicant_email').value,
-        plan_price: currentBasePrice,
-        payment_type: document.querySelector('input[name="payment_type"]:checked').value,
-        notes: document.getElementById('notes').value,
-        status: 'pending_partner'
-      };
-
-      const { data, error } = await db.from('bookings').insert(payload).select().single();
-      btn.disabled = false;
-      btn.textContent = '予約を仮登録して、お相手への招待リンクを発行する';
-
-      if (error) {
-        alert('保存エラー: ' + error.message);
+      if (!idCardFile || !facePhotoFile) {
+        alert('運転免許証とご本人の顔写真の事前提出は必須です。両方の画像を選択してください。');
         return;
       }
 
-      currentBooking = data;
-      renderInviteView(data);
-      switchView('invite');
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = '書類アップロード・登録中...';
+
+      const inviteCode = 'hitoippo-' + Math.random().toString(36).substring(2, 8);
+
+      try {
+        const idCardPath = await uploadVerificationFile(idCardFile, inviteCode, 'license');
+        const facePhotoPath = await uploadVerificationFile(facePhotoFile, inviteCode, 'face');
+
+        const meetingMethod = document.querySelector('input[name="meeting_method"]:checked').value;
+        const payload = {
+          invite_code: inviteCode,
+          user_type: document.querySelector('input[name="user_type"]:checked').value,
+          meeting_method: meetingMethod,
+          id_card_url: idCardPath,
+          face_photo_url: facePhotoPath,
+          booking_date: document.getElementById('booking_date').value,
+          time_slot: document.getElementById('time_slot').value,
+          applicant_name: document.getElementById('applicant_name').value,
+          applicant_phone: document.getElementById('applicant_phone').value,
+          applicant_email: document.getElementById('applicant_email').value,
+          plan_price: currentBasePrice,
+          payment_type: document.querySelector('input[name="payment_type"]:checked').value,
+          notes: document.getElementById('notes').value,
+          status: 'pending_partner'
+        };
+
+        const { data, error } = await db.from('bookings').insert(payload).select().single();
+        if (error) {
+          throw new Error(error.message);
+        }
+
+        currentBooking = data;
+        renderInviteView(data);
+        switchView('invite');
+      } catch (err) {
+        alert('保存エラー: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '書類を提出して予約を仮登録し、招待リンクを発行する';
+      }
     }
 
     async function loadBookingByInvite(code) {
@@ -509,10 +603,16 @@
         : b.payment_type === 'split' ? `お二人で折半（各自 ${Math.floor(b.plan_price / 2).toLocaleString()}円）`
         : `保護者・ご家族負担（${b.plan_price.toLocaleString()}円）`;
 
+      const docStatus = (b.id_card_url && b.face_photo_url)
+        ? '提出済み（運転免許証・顔写真）'
+        : '未提出';
+
       document.getElementById('invite-summary').innerHTML = `
         <p><span class="text-[#A39E93]">予約コード：</span><strong class="text-[#D4AF37]">${b.invite_code}</strong></p>
         <p><span class="text-[#A39E93]">日時：</span>${b.booking_date} ${b.time_slot}〜（15分間）</p>
         <p><span class="text-[#A39E93]">会場：</span>大衆酒場 どんがめ 六甲道店（JR六甲道）</p>
+        <p><span class="text-[#A39E93]">会う方法：</span>${b.meeting_method || '① 店の前で4人待ち合わせ'}</p>
+        <p><span class="text-[#A39E93]">事前書類：</span><span class="text-emerald-300">${docStatus}</span></p>
         <p><span class="text-[#A39E93]">申込者：</span>${b.applicant_name} 様</p>
         <p><span class="text-[#A39E93]">お支払い：</span>${payLabel}</p>
       `;
@@ -527,6 +627,16 @@
         document.getElementById('partner-agreed-box').classList.add('hidden');
         document.getElementById('partner-form').classList.remove('hidden');
       }
+    }
+
+    function openStripePayment() {
+      const payType = currentBooking?.payment_type || 'full';
+      const targetUrl = STRIPE_PAYMENT_LINKS[payType] || STRIPE_PAYMENT_LINKS.full;
+      if (!targetUrl) {
+        alert('Stripeの支払いリンクURLが未設定です。コード内の STRIPE_PAYMENT_LINKS に発行したURLを設定してください。');
+        return;
+      }
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
     }
 
     function copyInviteUrl() {
@@ -558,7 +668,6 @@
       }
     }
 
-    // 管理者モーダル
     async function openAdminModal() {
       const pw = prompt('管理者パスワードを入力してください（初期パスワード: 1234）');
       if (pw !== '1234') {
@@ -588,8 +697,16 @@
       }
     }
 
+    async function getSignedVerificationUrl(path) {
+      if (!path) return null;
+      const { data, error } = await db.storage.from(STORAGE_BUCKET).createSignedUrl(path, 3600);
+      return error ? null : data.signedUrl;
+    }
+
     async function loadAdminBookings() {
       const listEl = document.getElementById('admin-booking-list');
+      listEl.innerHTML = '<p class="text-[#A39E93]">読み込み中...</p>';
+
       const { data, error } = await db
         .from('bookings')
         .select('*')
@@ -601,20 +718,34 @@
         return;
       }
 
-      listEl.innerHTML = data.map(b => `
-        <div class="bg-[#121215] p-3 rounded-xl border border-white/10 flex flex-wrap justify-between gap-2">
-          <div>
-            <p class="font-bold text-[#F5F2EB]">${b.booking_date} ${b.time_slot} ｜ ${b.applicant_name} 様 ${b.partner_name ? '＆ ' + b.partner_name + ' 様' : ''}</p>
-            <p class="text-[11px] text-[#A39E93]">TEL: ${b.applicant_phone} ｜ 料金: ${b.plan_price.toLocaleString()}円（${b.payment_type}）</p>
-            ${b.notes ? `<p class="text-[11px] text-[#D4AF37] mt-1">備考: ${b.notes}</p>` : ''}
+      const cards = await Promise.all(data.map(async b => {
+        const licenseUrl = await getSignedVerificationUrl(b.id_card_url);
+        const faceUrl = await getSignedVerificationUrl(b.face_photo_url);
+
+        return `
+          <div class="bg-[#121215] p-3.5 rounded-xl border border-white/10 space-y-2">
+            <div class="flex flex-wrap justify-between gap-2">
+              <div>
+                <p class="font-bold text-[#F5F2EB]">${b.booking_date} ${b.time_slot} ｜ ${b.applicant_name} 様 ${b.partner_name ? '＆ ' + b.partner_name + ' 様' : ''}</p>
+                <p class="text-[11px] text-[#A39E93]">TEL: ${b.applicant_phone} ｜ 料金: ${b.plan_price.toLocaleString()}円（${b.payment_type}）</p>
+              </div>
+              <div class="text-right">
+                <span class="px-2 py-0.5 rounded-full text-[10px] ${b.partner_agreed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                  ${b.partner_agreed ? '相手同意済' : '相手同意待ち'}
+                </span>
+              </div>
+            </div>
+            <p class="text-[11px] text-[#C8C3B8]"><span class="text-[#A39E93]">会う方法：</span>${b.meeting_method || '① 店の前で4人待ち合わせ'}</p>
+            <div class="flex flex-wrap gap-3 text-[11px]">
+              ${licenseUrl ? `<a href="${licenseUrl}" target="_blank" rel="noopener" class="underline text-[#D4AF37]">運転免許証を見る（1時間有効）</a>` : '<span class="text-[#8E897E]">免許証：未提出</span>'}
+              ${faceUrl ? `<a href="${faceUrl}" target="_blank" rel="noopener" class="underline text-[#D4AF37]">顔写真を見る（1時間有効）</a>` : '<span class="text-[#8E897E]">顔写真：未提出</span>'}
+            </div>
+            ${b.notes ? `<p class="text-[11px] text-[#D4AF37]">備考: ${b.notes}</p>` : ''}
           </div>
-          <div class="text-right">
-            <span class="px-2 py-0.5 rounded-full text-[10px] ${b.partner_agreed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-              ${b.partner_agreed ? '相手同意済' : '相手同意待ち'}
-            </span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }));
+
+      listEl.innerHTML = cards.join('');
     }
   </script>
 </body>
