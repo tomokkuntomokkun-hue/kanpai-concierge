@@ -71,7 +71,7 @@ do $$ declare t text; begin
 end $$;
 
 create or replace function public.kanpai_create_booking(p_request_id uuid,p_booking jsonb,p_retention_at timestamptz)
-returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+returns jsonb language plpgsql security invoker set search_path=public,pg_temp as $$
 declare b public.bookings; price integer; begin
  perform pg_advisory_xact_lock(hashtextextended(p_request_id::text,0));
  select k.* into b from public.bookings k join public.kanpai_meta m on m.booking_code=k.invite_code where m.client_request_id=p_request_id;
@@ -91,7 +91,7 @@ declare b public.bookings; price integer; begin
 end $$;
 
 create or replace function public.kanpai_claim_checkout(p_code text,p_key text)
-returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+returns jsonb language plpgsql security invoker set search_path=public,pg_temp as $$
 declare c public.kanpai_checkout; begin
  insert into public.kanpai_checkout(booking_code,due_key) values(p_code,p_key) on conflict do nothing;
  select * into strict c from public.kanpai_checkout where booking_code=p_code and due_key=p_key for update;
@@ -104,7 +104,7 @@ declare c public.kanpai_checkout; begin
 end $$;
 
 create or replace function public.kanpai_record_payment(p_session text,p_code text,p_key text,p_amount integer,p_currency text,p_intent text)
-returns boolean language plpgsql security definer set search_path=public,pg_temp as $$
+returns boolean language plpgsql security invoker set search_path=public,pg_temp as $$
 declare expected integer; b public.bookings; begin
  select * into strict b from public.bookings where invite_code=p_code for update;
  if not exists(select 1 from public.kanpai_checkout where booking_code=p_code and due_key=p_key and stripe_session_id=p_session) then raise exception 'Unknown checkout'; end if;
@@ -118,14 +118,14 @@ declare expected integer; b public.bookings; begin
 end $$;
 
 create or replace function public.kanpai_claim_outbox(p_id uuid)
-returns boolean language plpgsql security definer set search_path=public,pg_temp as $$
+returns boolean language plpgsql security invoker set search_path=public,pg_temp as $$
 begin
  update public.kanpai_outbox set lease_until=now()+interval '90 seconds',attempts=attempts+1
  where id=p_id and sent_at is null and (lease_until is null or lease_until<now()) and attempts<10;
  return found;
 end $$;
 create or replace function public.kanpai_claim_event(p_id text,p_provider text)
-returns boolean language plpgsql security definer set search_path=public,pg_temp as $$
+returns boolean language plpgsql security invoker set search_path=public,pg_temp as $$
 declare e public.kanpai_webhook_events; begin
  insert into public.kanpai_webhook_events(event_id,provider) values(p_id,p_provider) on conflict do nothing;
  select * into strict e from public.kanpai_webhook_events where event_id=p_id for update;
@@ -135,7 +135,7 @@ declare e public.kanpai_webhook_events; begin
  return true;
 end $$;
 create or replace function public.kanpai_consume_line_nonce(p_hash text,p_user text)
-returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+returns jsonb language plpgsql security invoker set search_path=public,pg_temp as $$
 declare n public.kanpai_line_nonces; begin
  select * into n from public.kanpai_line_nonces where nonce_hash=p_hash for update;
  if not found or n.expires_at<now() or (n.consumed_at is not null and n.user_id<>p_user) then return null; end if;
