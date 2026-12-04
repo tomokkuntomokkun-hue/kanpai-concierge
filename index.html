@@ -36,8 +36,10 @@
       border: 1px solid rgba(212, 175, 55, 0.22);
     }
   </style>
+<meta name="robots" content="noindex,nofollow">
 </head>
 <body class="min-h-screen flex flex-col">
+<div style="position:sticky;top:0;z-index:10000;padding:12px;background:#fff1c2;color:#322500;text-align:center;font-weight:bold">決済テスト専用：実際の予約・請求は行いません。個人情報・実際のカード番号は入力しないでください。</div>
 
   <!-- ヘッダー -->
   <header class="sticky top-0 z-40 bg-[#121215]/95 backdrop-blur border-b border-[#D4AF37]/20">
@@ -554,17 +556,17 @@
 
   <script>
     // あなたのSupabase接続情報（設定済み）
-    const SUPABASE_URL = 'https://hhxkpjvjhqwxupasbfne.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_ihSAfPE8LB7fNhY5BC4BMA_zO1f1otX';
+    const SUPABASE_URL = 'https://jbzgpuvrnurwqnpccvka.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_1y3phJg62VLPcYbLwsTb3g_fCcEKUv8';
     const STORAGE_BUCKET = 'id-verifications';
     const ADMIN_PASSWORD = 'rokko2026!';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // Stripe支払いリンク設定済み
     const STRIPE_PAYMENT_LINKS = {
-      full: 'https://buy.stripe.com/aFaeVcdGD8zB9gh57cgnK00',     // 5,000円（全額・保護者用）のPayment Link URL
-      split: 'https://buy.stripe.com/4gM3cucCz3fhgIJ57cgnK01',    // 2,500円（折半用）のPayment Link URL
-      guardian: 'https://buy.stripe.com/aFaeVcdGD8zB9gh57cgnK00'  // 保護者負担用のPayment Link URL
+      full: '#test-only-no-live-payment',     // 5,000円（全額・保護者用）のPayment Link URL
+      split: '#test-only-no-live-payment',    // 2,500円（折半用）のPayment Link URL
+      guardian: '#test-only-no-live-payment'  // 保護者負担用のPayment Link URL
     };
 
     let viewerRole = 'applicant';
