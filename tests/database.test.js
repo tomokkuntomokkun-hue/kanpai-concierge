@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+
+test('PostgreSQL: migration, private access, booking idempotency, checkout leases, payments, LINE consent and one-use codes',async()=>{
+ const db=new PGlite();
+ await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
+ create schema storage;create table storage.buckets(id text primary key,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+ create table storage.objects(id uuid default gen_random_uuid(),bucket_id text);alter table storage.objects enable row level security;
+ grant usage on schema storage to anon,authenticated;grant all on storage.objects to anon,authenticated;
+ create policy old_uploads on storage.objects for all to anon,authenticated using(true) with check(true);
+ insert into storage.buckets values('id-verifications',true,null,null);`);
+ const sql=await readFile(new URL('../supabase/migrations/20261204_automation.sql',import.meta.url),'utf8');
+ await db.exec(sql);
+ // 再実行しても既存データ・権限を壊さない。
+ await db.exec(sql);
+ const input={invite_code:'hitoippo-database',user_type:'applicant',meeting_method:'店の前',booking_date:'2027-01-10',time_slot:'17:00',applicant_name:'テスト',applicant_phone:'09000000000',applicant_email:'test@example.invalid',payment_type:'full',notes:''};
+ const query=()=>db.query('select kanpai_create_booking($1,$2::jsonb,$3) as b',['00000000-0000-4000-8000-000000000001',JSON.stringify(input),'2027-03-10T08:15Z']);
+ const first=(await query()).rows[0].b,again=(await query()).rows[0].b;assert.equal(first.id,again.id);assert.equal(first.plan_price,5000);
+ await assert.rejects(db.query('select kanpai_create_booking($1,$2::jsonb,$3)',['00000000-0000-4000-8000-000000000002',JSON.stringify({...input,invite_code:'hitoippo-duplicate'}),'2027-03-10T08:15Z']),/予約枠/);
+ const lease=(await db.query("select kanpai_claim_checkout('hitoippo-database','sponsor') as c")).rows[0].c;assert.equal(lease.version,1);
+ await assert.rejects(db.query("select kanpai_claim_checkout('hitoippo-database','sponsor')"),/準備中/);
+ await db.exec("update kanpai_checkout set stripe_session_id='cs_test_one',lease_until=null,expires_at=now()+interval '1 hour' where booking_code='hitoippo-database'");
+ assert.equal((await db.query("select kanpai_claim_checkout('hitoippo-database','sponsor') as c")).rows[0].c.stripe_session_id,'cs_test_one');
+ await assert.rejects(db.query("select kanpai_record_payment('cs_fake','hitoippo-database','sponsor',5000,'jpy','pi_test')"),/Unknown checkout/);
+ await assert.rejects(db.query("select kanpai_record_payment('cs_test_one','hitoippo-database','sponsor',4999,'jpy','pi_test')"),/Payment mismatch/);
+ for(let i=0;i<2;i++)await db.query("select kanpai_record_payment('cs_test_one','hitoippo-database','sponsor',5000,'jpy','pi_test')");
+ assert.equal((await db.query('select count(*)::int as n from kanpai_payments')).rows[0].n,1);
+ await db.exec("insert into kanpai_line_nonces values('hash','hitoippo-database','applicant',now()+interval '15 minutes',null,null)");
+ assert.equal((await db.query("select kanpai_consume_line_nonce('hash','user1') as n")).rows[0].n.role,'applicant');
+ assert.equal((await db.query("select kanpai_consume_line_nonce('hash','user2') as n")).rows[0].n,null);
+ await db.exec("insert into kanpai_line_groups(group_id,booking_code,applicant_consented,partner_consented) values('group','hitoippo-database',true,true);insert into kanpai_line_nonces values('hash2','hitoippo-database','applicant',now()+interval '15 minutes',null,null)");
+ await db.query("select kanpai_consume_line_nonce('hash2','new-user')");
+ const group=(await db.query('select * from kanpai_line_groups')).rows[0];assert(!group.applicant_consented);assert(!group.partner_consented);assert(group.stopped_at);
+ await db.exec(await readFile(new URL('../supabase/activate-access.sql',import.meta.url),'utf8'));
+ await db.exec('set role anon');
+ await assert.rejects(db.query('select * from kanpai_payments'),/permission denied/);
+ await assert.rejects(db.query('select * from bookings'),/permission denied/);
+ await assert.rejects(db.query("select kanpai_claim_checkout('hitoippo-database','sponsor')"),/permission denied/);
+ await assert.rejects(db.query("insert into storage.objects(bucket_id) values('id-verifications')"),/row-level security/);
+ await db.exec('reset role');
+ assert.equal((await db.query("select public from storage.buckets where id='id-verifications'")).rows[0].public,false);
+ await db.close();
+});
