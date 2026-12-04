@@ -16,7 +16,14 @@ export function createHandler(service=null,forcedAction=null) {
       const s=service || new Service();
       const url=new URL(req.url,'https://local.invalid'),action=forcedAction || url.searchParams.get('action') || 'config';
       check(['GET','POST'].includes(req.method),405,'この操作は利用できません。');
+      if(typeof s.bootstrap==='function') await s.bootstrap();
       if(action==='config' && req.method==='GET') {respond(200,s.config());return;}
+      if(action==='jobs' && url.searchParams.get('mode')==='verify') {
+        // 準備中にも呼べるが、Vaultの定期処理キーで保護。予約更新・決済作成・送信・削除はしない。
+        await s.bootstrap({force:true});
+        check(s.env.CRON_SECRET && equalSecret(req.headers.authorization,`Bearer ${s.env.CRON_SECRET}`),401,'認証が必要です。');
+        const result=await s.checkConnections();respond(result.ok?200:503,result);return;
+      }
       s.ready();
       if(action==='jobs') {
         check(s.env.CRON_SECRET && equalSecret(req.headers.authorization,`Bearer ${s.env.CRON_SECRET}`),401,'認証が必要です。');

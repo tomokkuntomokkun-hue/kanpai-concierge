@@ -1,7 +1,7 @@
 # 乾杯コンシェルジュ：自動化版
 
 対象：`tomokkuntomokkun-hue/kanpai-concierge`、本番 `https://kanpai-concierge.vercel.app/`。
-このブランチは接続待ちの実装です。本番の決済・LINE・メールの送受信はまだ検証していません。
+この実装は接続準備中です。本番の決済・LINE・メールの送受信はまだ検証していません。
 `AUTOMATION_ENABLED=false` が既定で、既存の画面・予約処理を維持します。
 
 ## 実装内容
@@ -25,8 +25,8 @@
 
 1. Supabase：接続済み。既存プロジェクトrefは `hhxkpjvjhqwxupasbfne`。利用者の明示許可後、`kanpai_automation_private_ledger` を適用済み。既存予約5件を保持し、非公開台帳9個・処理6個を追加。新規台帳への公開権限0件、処理の一般利用者向け実行権限0件、サーバーの実行権限6件を検証済み。既存公開サイト用のアクセス制限は切替前のまま。
 2. Stripe：接続済み。本番アカウント「乾杯コンシェルジュ はじめの一歩」で5,000円・2,500円の既存リンクを確認。サイト専用キーを利用者が作成し、VercelのProduction Secret `STRIPE_SECRET_KEY`として保存済み（値は未取得・未表示）。Webhook `we_1UilKGCjt0dZ7v8i05EMmvaV` を `/api/stripe-webhook` 宛てに5イベントで作成し、接続待ちのため `disabled` に設定済み。署名シークレット保存・コード配置・実送受信検証後に有効化する。既存Payment Linksの本番商品を削除・変更しない。
-3. Vercel：管理画面へのログイン済み。本番プロジェクトID `prj_fzFNAOXz9sUr8otLkNyJUA4NenE0`。接続アプリ側は同IDでも404のためブラウザで操作。ProductionにConfigとして `SITE_URL`、`SUPABASE_URL`、`AUTOMATION_ENABLED=false` を保存済み。Production Secret `SUPABASE_SERVICE_ROLE_KEY`、`STRIPE_SECRET_KEY` の保存を管理画面で確認済み。Supabaseには新形式の `sb_secret_` キーを使用（公開コードやチャットに保存しない）。`STRIPE_WEBHOOK_SECRET` の保存を利用者画像と管理画面で確認済み。Config `STRIPE_LIVE_MODE=true`、`ADMIN_EMAIL=tomokkuntomokkun@gmail.com` を登録済み。`BOOKING_LINK_SECRET`、`CRON_SECRET`、管理者Auth設定と接続試験は未完了。
-4. LINE公式アカウント：利用者が `乾杯コンシェルジュはじめの一歩`（`@117ccgfp`）を作成済み。Messaging APIチャネル `2012981661` は利用中。利用者が `/api/line-webhook` を保存し、Production Secret `LINE_CHANNEL_SECRET` と `LINE_CHANNEL_ACCESS_TOKEN` を登録済み。管理画面で2キーの保存を確認し、Production Config `LINE_OFFICIAL_ID=@117ccgfp` を追加済み。Webhook受信・グループ参加・同意後の保存と返信は未検証。
+3. Vercel：管理画面へのログイン済み。本番プロジェクトID `prj_fzFNAOXz9sUr8otLkNyJUA4NenE0`。接続アプリ側は同IDでも404のためブラウザで操作。ProductionにConfigとして `SITE_URL`、`SUPABASE_URL`、`AUTOMATION_ENABLED=false` を保存済み。Production Secret `SUPABASE_SERVICE_ROLE_KEY`、`STRIPE_SECRET_KEY` の保存を管理画面で確認済み。Supabaseには新形式の `sb_secret_` キーを使用（公開コードやチャットに保存しない）。`STRIPE_WEBHOOK_SECRET` の保存を利用者画像と管理画面で確認済み。Config `STRIPE_LIVE_MODE=true`、`ADMIN_EMAIL=tomokkuntomokkun@gmail.com` を登録済み。予約URLと定期処理の秘密キーはSupabase Vaultで生成・暗号化保存済み。サーバー権限とroleの両方で保護した `kanpai_server_config()` から取得する。管理者Auth設定と接続試験は未完了。
+4. LINE公式アカウント：利用者が `乾杯コンシェルジュはじめの一歩`（`@117ccgfp`）を作成済み。Messaging APIチャネル `2012981661` は利用中。利用者が `/api/line-webhook` を保存し、Production Secret `LINE_CHANNEL_SECRET` と `LINE_CHANNEL_ACCESS_TOKEN` を登録済み。管理画面で2キーの保存を確認し、Production Config `LINE_OFFICIAL_ID=@117ccgfp` を追加済み。利用者からグループ参加許可の設定完了報告あり。Webhook受信・同意後の保存と返信は未検証。
 5. メール：ResendのAPIキーと検証済み送信元アドレス／ドメインが必要。Resendの無料テスト送信元を一般顧客向けに流用しない。
 
 秘密キー、サービスキー、チャネルシークレットはチャットやGitHubへ貼らず、Vercelの秘密の環境変数へ設定する。
@@ -38,7 +38,7 @@
    SQL Editor：`https://supabase.com/dashboard/project/hhxkpjvjhqwxupasbfne/sql/new`
 3. プレビュー環境にはテスト用プロジェクト・Stripeテストキーを設定し、本番の個人情報を使わず検証する。
 4. `.env.example` の項目を対象Vercelプロジェクトの環境変数に登録する。
-   `BOOKING_LINK_SECRET` と `CRON_SECRET` はそれぞれ32バイト以上の乱数を使用する。
+   `BOOKING_LINK_SECRET` と `CRON_SECRET` は `kanpai_server_vault` で生成し、Vaultへ保存済み（値は出力しない）。Vercelに未設定なら、サーバー限定RPCから読み込む。手作業で作り直さない。
    `BOOKING_LINK_SECRET` の変更で発行済みのURLが無効になるため、運用中に無計画に変更しない。
 5. Supabase Authへ管理者メールを登録し、サイトURL・リダイレクト許可URLを設定する。`ADMIN_EMAIL` に指定した確認済みメールだけを管理者として認める。
    Authのログインメールが送れる設定も確認する。本人確認画面はメールログインの完了後に開く。
@@ -54,8 +54,9 @@
    旧Payment Linksで支払った既存決済は切替前に照合する。本実装の自動入金確認は新Checkout用であり、過去の決済を勝手に支払済みと推定しない。
 10. APIのプレビュー検証後、コード反映と同時に `supabase/activate-access.sql` を適用し `AUTOMATION_ENABLED=true` を有効化。
     予約テーブルと本人確認バケットをサーバー経由のみにする。旧管理者パスワードや古いHTMLからアクセスできないことを確認する。
-11. Vercelの定期実行 `/api/jobs` が登録され、`CRON_SECRET` による認証付きで稼働していることを確認する。
-    `vercel.json` は毎日15:00 UTC（日本時間0:00）に実行する。処理失敗・削除残件の監視を設定する。
+11. Supabase Cron `kanpai-nightly-maintenance` がVaultの専用キーで `/api/jobs` を認証付き実行する。`kanpai_server_cron` で毎日15:00 UTC（日本時間0:00）を登録済みだが、現在は停止中。
+    `/api/jobs?mode=verify` は同じキーで認証した接続確認専用。準備中にも利用でき、予約更新・決済作成・通知送信・画像削除を行わず、接続可否のみ返す。
+    稼働確認後、対象Cronだけを有効化する。処理失敗・削除残件の監視を設定する。
     1回50予約までなので件数が増える場合はSupabase Cron等で頻度を上げる。
 12. テスト決済・Webhook再送・実通知先へのテスト送信・未来/期限切れのテスト画像削除で接続を検証してから、本番の利用者受付を開始する。
 

@@ -36,3 +36,10 @@ test('公開設定に秘密値を含めず、未接続では自動化を有効�
  const service=new Service({AUTOMATION_ENABLED:'false',BOOKING_LINK_SECRET:'super-secret'.repeat(4)});
  const response=await call(service,'config','',{},'GET');assert.equal(response.data.enabled,false);assert(!JSON.stringify(response).includes('super-secret'));
 });
+test('停止中の接続確認も秘密キーが必須で、予約処理へ進まない',async()=>{
+ let reads=0;
+ const service={env:{AUTOMATION_ENABLED:'false',CRON_SECRET:'a'.repeat(64)},bootstrap:async()=>{},ready(){throw new Error('must not run');},checkConnections:async()=>{reads++;return {ok:true,checks:{database:true,vault:true,stripe:true,line:true}};}};
+ assert.equal((await call(service,'jobs&mode=verify','',{},'GET')).status,401);assert.equal(reads,0);
+ const result=await call(service,'jobs&mode=verify','',{authorization:'Bearer '+service.env.CRON_SECRET},'GET');
+ assert.equal(result.status,200);assert.equal(result.data.ok,true);assert.equal(reads,1);assert.equal(service.env.AUTOMATION_ENABLED,'false');
+});
