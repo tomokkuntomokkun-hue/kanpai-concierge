@@ -68,3 +68,13 @@ test('管理画面: 一般受付停止中も自分の予約にだけ保存案内
   assert(!requests.some(r=>r.action==='new' || r.action==='checkout' || r.action==='line-token'));dom.window.close();
  }
 });
+test('受付停止中は旧公開DBへの登録・招待参照・参加同意へ戻らない',async()=>{
+ const {dom,w,requests,alerts,el}=await setup({enabled:false,role:'partner'});
+ const before=requests.length;
+ await w.submitBooking(new w.Event('submit',{cancelable:true}));
+ await w.submitPartnerConsent(new w.Event('submit',{cancelable:true}));
+ assert.equal(await w.loadBookingByInvite(base.invite_code),false);
+ assert(!requests.slice(before).some(r=>['new','get','complete','uploads'].includes(r.action)));
+ assert.equal(alerts.length,2);assert(alerts.every(m=>m.includes('準備中')));
+ assert(el('invite-role-guide').textContent.includes('準備中'));dom.window.close();
+});

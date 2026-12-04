@@ -3,7 +3,6 @@ let automationConfig={enabled:false}, automationInit;
 let adminSession=null;
 function initAutomation() {
   if(!automationInit) automationInit=fetch('/api/automation?action=config',{cache:'no-store'}).then(async r=>{
-    if(r.status===404)return;
     if(!r.ok)throw new Error('接続設定を読み込めません。ページを開き直してください。');
     automationConfig=await r.json();
   });
@@ -23,10 +22,8 @@ async function automationRequest(action,payload={},method='POST',admin=false) {
   if(!response.ok)throw new Error(data.error || '処理を完了できませんでした。');
   return data;
 }
-const originalSubmitBooking=submitBooking,originalSubmitPartner=submitPartnerConsent;
-const originalLoadBooking=loadBookingByInvite,originalBookingUrl=bookingUrl;
+const originalBookingUrl=bookingUrl;
 const originalRenderPayment=renderPaymentPanel,originalOpenStripe=openStripePayment;
-const originalOpenAdmin=openAdminModal,originalLoadAdmin=loadAdminBookings,originalPriceUpdate=updateBasePrice;
 const originalRenderInvite=renderInviteView,originalPaymentDuty=paymentDuty;
 
 bookingUrl=function(b,role) {
@@ -39,7 +36,7 @@ paymentDuty=function(b,role) {return b.automated && role===viewerRole?b.payment.
 submitBooking=async function(event) {
   event.preventDefault();
   await initAutomation();
-  if(!automationConfig.enabled)return originalSubmitBooking(event);
+  if(!automationConfig.enabled){alert('現在、受付システムを準備中です。少し時間をおいてお試しください。');return;}
   event.preventDefault();
   const btn=document.getElementById('submit-btn');btn.disabled=true;btn.textContent='予約と書類を登録中…';
   try {
@@ -88,7 +85,7 @@ async function uploadAutomationDocuments(id,face) {
 submitPartnerConsent=async function(event) {
   event.preventDefault();
   await initAutomation();
-  if(!automationConfig.enabled)return originalSubmitPartner(event);
+  if(!automationConfig.enabled){alert('現在、受付システムを準備中です。少し時間をおいてお試しください。');return;}
   event.preventDefault();
   if(viewerRole!=='partner')return;
   const btn=document.getElementById('partner-submit-btn');btn.disabled=true;
@@ -103,8 +100,8 @@ submitPartnerConsent=async function(event) {
 };
 loadBookingByInvite=async function(code) {
   await initAutomation();
-  if(!automationConfig.enabled)return originalLoadBooking(code);
   try {
+    if(!automationConfig.enabled)throw new Error('現在、受付システムを準備中です。少し時間をおいて開き直してください。');
     currentBooking=await automationRequest('get',{code,role:viewerRole},'GET');renderInviteView(currentBooking);switchView('invite');return true;
   }catch(error){
     if(!currentBooking){
@@ -158,7 +155,7 @@ openStripePayment=async function() {
 };
 
 openAdminModal=async function() {
-  await initAutomation();if(!automationConfig.enabled && !automationConfig.admin)return originalOpenAdmin();
+  await initAutomation();if(!automationConfig.admin){alert('管理者の接続設定中です。');return;}
   const {data}=await db.auth.getSession();adminSession=data.session;
   if(!adminSession){
     const email=prompt('管理者のメールアドレスを入力してください。ログイン用リンクを送ります。');if(!email)return;
@@ -168,7 +165,7 @@ openAdminModal=async function() {
   try{await automationRequest('admin-list',{},'GET',true);document.getElementById('admin-modal').classList.remove('hidden');await loadAdminBookings();}catch(error){alert(error.message);}
 };
 loadAdminBookings=async function() {
-  if(!automationConfig.enabled && !automationConfig.admin)return originalLoadAdmin();
+  if(!automationConfig.admin)return;
   const list=document.getElementById('admin-booking-list');list.textContent='読み込み中…';
   try {
     const data=await automationRequest('admin-list',{},'GET',true);list.replaceChildren();
@@ -196,7 +193,7 @@ loadAdminBookings=async function() {
   }catch(error){list.textContent=error.message;}
 };
 updateBasePrice=async function() {
-  if(!automationConfig.enabled && !automationConfig.admin)return originalPriceUpdate();
+  if(!automationConfig.admin)return;
   const price=Number(document.getElementById('admin-price-input').value);
   try{await automationRequest('admin-price',{price},'POST',true);applyPriceUI(price);alert('新規予約の料金を更新しました。決済金額にも自動で反映します。既存予約の料金は予約時の金額です。');}catch(error){alert(error.message);}
 };
