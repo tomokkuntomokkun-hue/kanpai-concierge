@@ -27,6 +27,13 @@ test('LINE: 連携前の個別会話・画像・音声は保存しない',async(
  for(const type of ['image','audio','text'])await line.process({type:'message',source:{type:'user',userId:'unknown'},message:{type,text:'private',id:type}});
  assert.equal(db.tables.kanpai_line_messages?.length || 0,0);
 });
+test('LINE: 個別の接続確認には返信し、会話本文は保存しない',async()=>{
+ const db=memoryDb(),sent=[];
+ const line=new LineService({db,env:{LINE_CHANNEL_ACCESS_TOKEN:'dummy'},fetch:async(url,options)=>{sent.push(JSON.parse(options.body));return {ok:true};}});
+ await line.process({type:'message',source:{type:'user',userId:'tester'},message:{id:'check',type:'text',text:'接続確認'},replyToken:'test-reply'});
+ assert.equal(sent.length,1);assert(sent[0].messages[0].text.includes('接続テストに成功'));
+ assert.equal(db.tables.kanpai_line_messages?.length || 0,0);
+});
 test('LINE: 取消通知が先に届いた本文は後から復元しない',async()=>{
  const db=memoryDb(),line=new LineService({db,env:{},result:async p=>(await p).data});
  await line.process({type:'unsend',source:{userId:'u1'},unsend:{messageId:'late'}});

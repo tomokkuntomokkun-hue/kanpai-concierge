@@ -158,7 +158,7 @@ openStripePayment=async function() {
 };
 
 openAdminModal=async function() {
-  await initAutomation();if(!automationConfig.enabled)return originalOpenAdmin();
+  await initAutomation();if(!automationConfig.enabled && !automationConfig.admin)return originalOpenAdmin();
   const {data}=await db.auth.getSession();adminSession=data.session;
   if(!adminSession){
     const email=prompt('管理者のメールアドレスを入力してください。ログイン用リンクを送ります。');if(!email)return;
@@ -168,7 +168,7 @@ openAdminModal=async function() {
   try{await automationRequest('admin-list',{},'GET',true);document.getElementById('admin-modal').classList.remove('hidden');await loadAdminBookings();}catch(error){alert(error.message);}
 };
 loadAdminBookings=async function() {
-  if(!automationConfig.enabled)return originalLoadAdmin();
+  if(!automationConfig.enabled && !automationConfig.admin)return originalLoadAdmin();
   const list=document.getElementById('admin-booking-list');list.textContent='読み込み中…';
   try {
     const data=await automationRequest('admin-list',{},'GET',true);list.replaceChildren();
@@ -189,7 +189,7 @@ loadAdminBookings=async function() {
   }catch(error){list.textContent=error.message;}
 };
 updateBasePrice=async function() {
-  if(!automationConfig.enabled)return originalPriceUpdate();
+  if(!automationConfig.enabled && !automationConfig.admin)return originalPriceUpdate();
   const price=Number(document.getElementById('admin-price-input').value);
   try{await automationRequest('admin-price',{price},'POST',true);applyPriceUI(price);alert('新規予約の料金を更新しました。決済金額にも自動で反映します。既存予約の料金は予約時の金額です。');}catch(error){alert(error.message);}
 };

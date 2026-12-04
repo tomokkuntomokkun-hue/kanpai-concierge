@@ -24,7 +24,9 @@ export function createHandler(service=null,forcedAction=null) {
         check(s.env.CRON_SECRET && equalSecret(req.headers.authorization,`Bearer ${s.env.CRON_SECRET}`),401,'認証が必要です。');
         const result=await s.checkConnections();respond(result.ok?200:503,result);return;
       }
-      s.ready();
+      const setup=action.startsWith('admin-') || (['stripe-webhook','line-webhook'].includes(action) && s.env.WEBHOOKS_ENABLED==='true');
+      if(setup && typeof s.bootstrap==='function') await s.bootstrap({force:true});
+      s.ready({setup});
       if(action==='jobs') {
         check(s.env.CRON_SECRET && equalSecret(req.headers.authorization,`Bearer ${s.env.CRON_SECRET}`),401,'認証が必要です。');
         const result=await s.jobs();respond(result.failed?503:200,result);return;

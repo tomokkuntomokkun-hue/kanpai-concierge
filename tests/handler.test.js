@@ -43,3 +43,21 @@ test('停止中の接続確認も秘密キーが必須で、予約処理へ進�
  const result=await call(service,'jobs&mode=verify','',{authorization:'Bearer '+service.env.CRON_SECRET},'GET');
  assert.equal(result.status,200);assert.equal(result.data.ok,true);assert.equal(reads,1);assert.equal(service.env.AUTOMATION_ENABLED,'false');
 });
+test('Webhookだけ有効な準備状態でも一般予約は開放せず、LINEの署名は必須',async()=>{
+ const service=new Service({AUTOMATION_ENABLED:'false',WEBHOOKS_ENABLED:'true',BOOKING_LINK_SECRET:'b'.repeat(64),CRON_SECRET:'c'.repeat(64),LINE_CHANNEL_SECRET:'secret',LINE_CHANNEL_ACCESS_TOKEN:'dummy',LINE_OFFICIAL_ID:'@dummy'},{db:{}});
+ const body='{"events":[]}';
+ assert.equal((await call(service,'line-webhook',body,{'x-line-signature':lineSignature(Buffer.from(body),'secret')})).status,200);
+ assert.equal((await call(service,'line-webhook',body,{'x-line-signature':'wrong'})).status,400);
+ assert.equal((await call(service,'new','{}',{'content-type':'application/json'})).status,503);
+});
+test('準備中の管理画面も、確認済み管理者以外へは公開しない',async()=>{
+ const service=new Service({AUTOMATION_ENABLED:'false',BOOKING_LINK_SECRET:'b'.repeat(64),CRON_SECRET:'c'.repeat(64),ADMIN_EMAIL:'owner@example.invalid'},{db:{auth:{getUser:async()=>({data:{user:null},error:{message:'invalid'}})}}});
+ assert.equal((await call(service,'admin-list','',{},'GET')).status,403);
+});
+test('準備中でも確認済みの指定管理者だけを許可する',async()=>{
+ let user={email:'owner@example.invalid',email_confirmed_at:'2026-12-04'};
+ const service=new Service({AUTOMATION_ENABLED:'false',BOOKING_LINK_SECRET:'b'.repeat(64),ADMIN_EMAIL:'owner@example.invalid'},{db:{auth:{getUser:async()=>({data:{user},error:null})}}});
+ await service.admin('verified-by-provider');
+ user={email:'other@example.invalid',email_confirmed_at:'2026-12-04'};await assert.rejects(()=>service.admin('other'));
+ user={email:'owner@example.invalid',email_confirmed_at:null};await assert.rejects(()=>service.admin('unconfirmed'));
+});
