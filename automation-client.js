@@ -172,13 +172,20 @@ loadAdminBookings=async function() {
   const list=document.getElementById('admin-booking-list');list.textContent='読み込み中…';
   try {
     const data=await automationRequest('admin-list',{},'GET',true);list.replaceChildren();
-    const info=document.createElement('p');info.textContent=`決済自動確認：${data.config.payments?'接続済み':'未接続'} ／ メール通知：${data.config.email?'接続済み':'未接続'} ／ LINE：${data.config.line?'接続済み':'未接続'} ／ 未送信通知：${data.outbox.length}件`;list.append(info);
+    const info=document.createElement('p');info.textContent=`決済自動確認：${!data.config.enabled?'準備中':data.config.payments?'設定済み':'未接続'} ／ メール通知：${data.config.email?'接続済み':'未接続'} ／ LINE：${data.config.line?'接続済み':'未接続'} ／ 未送信通知：${data.outbox.length}件`;list.append(info);
     for(const b of data.bookings){
       const card=document.createElement('div');card.className='bg-[#121215] border border-white/10 rounded-xl p-4 space-y-3';
       const title=document.createElement('p');title.textContent=`${b.booking_date} ${b.time_slot} ／ ${b.applicant_name} 様 ／ ${b.invite_code}`;
       const btn=document.createElement('button');btn.textContent='支払い・書類・LINE会話・専用URLを確認';btn.className='text-[#D4AF37] underline';
       btn.onclick=async()=>{btn.disabled=true;try{const detail=await automationRequest('admin-details',{code:b.invite_code},'GET',true);let panel=card.querySelector('.details');if(panel)panel.remove();panel=document.createElement('div');panel.className='details space-y-2';
         const status=document.createElement('p');status.textContent='支払い記録：'+(detail.payments.map(p=>p.due_key+' '+yen(p.amount)+' '+(p.state==='paid'?'確認済み':'要確認')).join(' ／ ') || 'まだありません');panel.append(status);
+        const roles=detail.line_roles || [],roleNames={applicant:'申込者',partner:'参加者',payer:'支払担当者'};
+        const lineState=document.createElement('p');lineState.textContent='予約とLINEの連携：'+(roles.map(role=>roleNames[role] || role).join('・') || '未連携');panel.append(lineState);
+        if(detail.can_self_line && !roles.includes('applicant')) {
+          const disclosure=document.createElement('p');disclosure.className='text-sm';disclosure.textContent='ご自身の予約を公式LINEにつなぎます。LINEで連携メッセージを送信すると、以後公式LINEへ送る文章を運営が確認できる形で予約台帳に保存します。グループ会話には双方の同意が必要です。';panel.append(disclosure);
+          const connect=document.createElement('button');connect.type='button';connect.className='gold-btn rounded-xl p-3 text-sm font-bold';connect.textContent='案内を確認して自分の予約をLINEと連携';
+          connect.onclick=async()=>{connect.disabled=true;try{const result=await automationRequest('admin-line-token',{code:b.invite_code},'POST',true);location.assign(result.url);}catch(error){alert(error.message);}finally{connect.disabled=false;}};panel.append(connect);
+        }
         for(const [role,url]of Object.entries(detail.links)){const input=document.createElement('input');input.readOnly=true;input.value=url;input.className='w-full bg-black rounded p-2 text-xs';const label=document.createElement('label');label.textContent=role==='applicant'?'申込者用URL':role==='partner'?'参加者用URL':'支払担当者用URL';label.append(input);panel.append(label);}
         for(const [name,url]of Object.entries(detail.documents)){const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.className='block underline text-[#D4AF37]';link.textContent=name.includes('partner')?'参加者の'+(name.includes('card')?'免許証':'顔写真'):'申込者の'+(name.includes('card')?'免許証':'顔写真');panel.append(link);}
         const heading=document.createElement('p');heading.textContent='同意後に受信したLINE会話（最大300件）';panel.append(heading);

@@ -84,7 +84,13 @@ export function createHandler(service=null,forcedAction=null) {
         try {input=JSON.parse((await readBody(req)).toString('utf8') || '{}');}catch(error) {if(error instanceof HttpError)throw error;throw new HttpError(400,'入力形式を確認してください。');}
       }
       if(action.startsWith('admin-')) {
-        await s.admin(String(req.headers.authorization || '').replace(/^Bearer /,''));
+        const adminUser=await s.admin(String(req.headers.authorization || '').replace(/^Bearer /,''));
+        if(action==='admin-line-token' && req.method==='POST') {
+          const ctx=await s.get(input.code);
+          check(adminUser?.email && ctx.b.applicant_email?.trim().toLowerCase()===adminUser.email.trim().toLowerCase(),403,'ご自身のメールで登録した予約だけを連携できます。');
+          check(!ctx.m.cancelled_at && !ctx.m.deletion_started_at && !ctx.m.documents_deleted_at && Date.now()<new Date(ctx.m.retention_at).getTime(),409,'この予約のLINE連携受付は終了しています。');
+          respond(200,await s.lineNonce({...ctx,role:'applicant'}));return;
+        }
         if(action==='admin-list' && req.method==='GET') {
           const bookings=await s.result(s.db.from('bookings').select('*').order('created_at',{ascending:false}).limit(100));
           const outbox=await s.result(s.db.from('kanpai_outbox').select('id,booking_code,kind,channel,attempts,last_error').is('sent_at',null).limit(100));
@@ -95,7 +101,9 @@ export function createHandler(service=null,forcedAction=null) {
           const messages=await s.result(s.db.from('kanpai_line_messages').select('role,body,received_at,unsent_at,group_id').eq('booking_code',ctx.b.invite_code).order('received_at').limit(300));
           const documents={};
           if(!ctx.m.deletion_started_at && !ctx.m.documents_deleted_at) for(const col of IMAGE_COLUMNS) if(ctx.b[col]) documents[col]=(await s.result(s.db.storage.from('id-verifications').createSignedUrl(ctx.b[col],600))).signedUrl;
-          respond(200,{booking:ctx.b,meta:ctx.m,payments:ctx.p,links:s.links(ctx.b),documents,messages});return;
+          const lineLinks=await s.result(s.db.from('kanpai_line_links').select('role').eq('booking_code',ctx.b.invite_code).is('revoked_at',null));
+          const canSelfLine=!!(adminUser?.email && ctx.b.applicant_email?.trim().toLowerCase()===adminUser.email.trim().toLowerCase() && !ctx.m.cancelled_at && !ctx.m.deletion_started_at && !ctx.m.documents_deleted_at && Date.now()<new Date(ctx.m.retention_at).getTime());
+          respond(200,{booking:ctx.b,meta:ctx.m,payments:ctx.p,links:s.links(ctx.b),documents,messages,line_roles:[...new Set(lineLinks.map(l=>l.role))],can_self_line:canSelfLine});return;
         }
         if(action==='admin-price' && req.method==='POST') {
           check(Number.isSafeInteger(input.price) && input.price>=500 && input.price<=100000,400,'料金は500〜100,000円です。');

@@ -6,7 +6,7 @@ import {JSDOM,VirtualConsole} from 'jsdom';
 const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const client=await readFile(new URL('../automation-client.js',import.meta.url),'utf8');
 const base={id:'id',invite_code:'hitoippo-client-test',booking_date:'2027-01-10',time_slot:'17:00',applicant_name:'申込テスト',plan_price:5000,payment_type:'full',user_type:'applicant',partner_agreed:false,automated:true,applicant_documents_ready:true,partner_documents_ready:false,payment:{amount:0,paid:false,all_paid:false,state:'pending_documents'}};
-async function setup({booking=base,role='partner',enabled=true}={}){
+async function setup({booking=base,role='partner',enabled=true,adminDetails=null}={}){
  const requests=[],errors=[],alerts=[];let row=structuredClone(booking);
  const vc=new VirtualConsole();vc.on('jsdomError',error=>errors.push(error.message));
  const dom=new JSDOM(html,{url:'https://kanpai.test/'+(role?'?invite='+base.invite_code+'&role='+role+'&token='+role+'-token':''),runScripts:'dangerously',virtualConsole:vc,beforeParse(w){
@@ -14,7 +14,9 @@ async function setup({booking=base,role='partner',enabled=true}={}){
   w.fetch=async(url,options={})=>{
    const action=new URL(url,'https://kanpai.test').searchParams.get('action');requests.push({action,...options});
    let data;
-   if(action==='config')data={enabled,ready:true,payments:true,line:false,email:true};
+   if(action==='config')data={enabled,admin:!!adminDetails,ready:true,payments:true,line:false,email:true};
+   else if(action==='admin-list')data={bookings:[row],outbox:[],config:{}};
+   else if(action==='admin-details')data=adminDetails;
    else if(action==='get')data=row;
    else if(action==='new'){
     row={...row,...JSON.parse(options.body),applicant_documents_ready:false,payment:{...row.payment,amount:5000},role_urls:Object.fromEntries(['applicant','partner','payer'].map(r=>[r,`https://kanpai.test/?invite=${base.invite_code}&role=${r}&token=${r}-token`]))};data=row;
@@ -54,4 +56,15 @@ test('利用者画面: 新規申込み後は申込者URLを保持し、招待URL
  const event=new w.Event('submit',{cancelable:true});const promise=w.submitBooking(event);assert.equal(event.defaultPrevented,true);await promise;assert.deepEqual(alerts,[]);
  assert(w.location.search.includes('role=applicant'));assert(el('invite-url-box').value.includes('role=partner'));assert(el('applicant-url-box').value.includes('role=applicant'));
  assert.equal(requests.find(r=>r.action==='uploads').headers['X-Booking-Token'],'applicant-token');dom.window.close();
+});
+test('管理画面: 一般受付停止中も自分の予約にだけ保存案内付きのLINE連携を表示',async()=>{
+ for(const canSelf of [true,false]){
+  const {dom,w,el,requests}=await setup({enabled:false,role:null,adminDetails:{payments:[],links:{},documents:{},messages:[],line_roles:[],can_self_line:canSelf}});
+  await w.loadAdminBookings();const btn=el('admin-booking-list').querySelector('button');await btn.onclick();
+  const panel=el('admin-booking-list').querySelector('.details');assert(panel.textContent.includes('予約とLINEの連携：未連携'));
+  assert.equal(!!panel.querySelector('button'),canSelf);
+  if(canSelf)assert(panel.textContent.includes('以後公式LINEへ送る文章を運営が確認できる形で予約台帳に保存'));
+  assert(requests.find(r=>r.action==='admin-details').headers.Authorization.startsWith('Bearer '));
+  assert(!requests.some(r=>r.action==='new' || r.action==='checkout' || r.action==='line-token'));dom.window.close();
+ }
 });

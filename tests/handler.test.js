@@ -69,3 +69,16 @@ test('LINEの公式検証APIを呼べるのは定期処理の認証済みPOSTだ
  assert.equal(calls,0);
  assert.equal((await call(service,'jobs&mode=verify-line','',{authorization:'Bearer '+service.env.CRON_SECRET},'POST')).status,200);assert.equal(calls,1);
 });
+test('準備中の予約LINE連携は確認済み管理者の自分の予約だけで、受付・決済を開放しない',async()=>{
+ let issued=0,email='owner@example.invalid',cancelled=false;
+ const service={env:{WEBHOOKS_ENABLED:'true',AUTOMATION_ENABLED:'false'},ready(){},bootstrap:async()=>{},
+   admin:async token=>{if(token!=='valid')throw Object.assign(new Error('denied'),{status:403});return {email:'owner@example.invalid'};},
+   get:async()=>({b:{invite_code:'hitoippo-owner1',applicant_email:email},m:{cancelled_at:cancelled?'now':null,retention_at:'2099-01-01'},p:[]}),
+   lineNonce:async ctx=>{assert.equal(ctx.role,'applicant');issued++;return {url:'https://line.me/test'};}};
+ const body=JSON.stringify({code:'hitoippo-owner1',role:'payer'}),headers={'content-type':'application/json',authorization:'Bearer valid'};
+ assert.equal((await call(service,'admin-line-token',body,{'content-type':'application/json'})).status,403);assert.equal(issued,0);
+ assert.equal((await call(service,'admin-line-token',body,headers)).status,200);assert.equal(issued,1);
+ email='other@example.invalid';assert.equal((await call(service,'admin-line-token',body,headers)).status,403);assert.equal(issued,1);
+ email='owner@example.invalid';cancelled=true;assert.equal((await call(service,'admin-line-token',body,headers)).status,409);assert.equal(issued,1);
+ assert.equal(service.env.AUTOMATION_ENABLED,'false');
+});
