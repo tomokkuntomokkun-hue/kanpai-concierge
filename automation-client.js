@@ -130,7 +130,7 @@ renderInviteView=function(b) {
   }
   if(automationConfig.line){
     const line=document.createElement('div');line.className='space-y-2 border-t border-white/10 pt-3';
-    const p=document.createElement('p');p.className='text-xs';p.textContent='公式LINEと連携すると、この予約の通知を受け取れます。公式LINEへの個別メッセージは運営が確認できる形で保存します。グループ会話はお二人それぞれの同意後に保存します。';
+    const p=document.createElement('p');p.className='text-xs';p.textContent=(automationConfig.email?'':'予約の案内はLINEでお送りします。メール通知は行っていません。')+'通知を受け取るには、この予約と公式LINEを連携してください。公式LINEへの個別メッセージは運営が確認できる形で保存します。グループ会話はお二人それぞれの同意後に保存します。';
     const button=document.createElement('button');button.type='button';button.className='gold-btn rounded-xl p-3 text-sm font-bold';button.textContent='案内を確認してLINEと連携';
     button.onclick=async()=>{button.disabled=true;try{const data=await automationRequest('line-token');location.assign(data.url);}catch(error){alert(error.message);}finally{button.disabled=false;}};
     line.append(p,button);
@@ -169,7 +169,7 @@ loadAdminBookings=async function() {
   const list=document.getElementById('admin-booking-list');list.textContent='読み込み中…';
   try {
     const data=await automationRequest('admin-list',{},'GET',true);list.replaceChildren();
-    const info=document.createElement('p');info.textContent=`決済自動確認：${!data.config.enabled?'準備中':data.config.payments?'設定済み':'未接続'} ／ メール通知：${data.config.email?'接続済み':'未接続'} ／ LINE：${data.config.line?'接続済み':'未接続'} ／ 未送信通知：${data.outbox.length}件`;list.append(info);
+    const info=document.createElement('p');info.textContent=`決済自動確認：${!data.config.enabled?'準備中':data.config.payments?'設定済み':'未接続'} ／ メール通知：${data.config.email?'接続済み':data.config.line?'利用しない（LINE通知）':'未接続'} ／ LINE：${data.config.line?'接続済み':'未接続'} ／ 未送信通知：${data.outbox.length}件`;list.append(info);
     for(const b of data.bookings){
       const card=document.createElement('div');card.className='bg-[#121215] border border-white/10 rounded-xl p-4 space-y-3';
       const title=document.createElement('p');title.textContent=`${b.booking_date} ${b.time_slot} ／ ${b.applicant_name} 様 ／ ${b.invite_code}`;
