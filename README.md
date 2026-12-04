@@ -25,8 +25,8 @@
 
 1. Supabase：接続済み。既存プロジェクトrefは `hhxkpjvjhqwxupasbfne`。利用者の明示許可後、`kanpai_automation_private_ledger` を適用済み。既存予約5件を保持し、非公開台帳9個・処理6個を追加。新規台帳への公開権限0件、処理の一般利用者向け実行権限0件、サーバーの実行権限6件を検証済み。既存公開サイト用のアクセス制限は切替前のまま。
 2. Stripe：接続済み。本番アカウント「乾杯コンシェルジュ はじめの一歩」で5,000円・2,500円の既存リンクを確認。サイト専用キーを利用者が作成し、VercelのProduction Secret `STRIPE_SECRET_KEY`として保存済み（値は未取得・未表示）。Webhook `we_1UilKGCjt0dZ7v8i05EMmvaV` を `/api/stripe-webhook` 宛てに5イベントで作成し、接続待ちのため `disabled` に設定済み。署名シークレット保存・コード配置・実送受信検証後に有効化する。既存Payment Linksの本番商品を削除・変更しない。
-3. Vercel：管理画面へのログイン済み。本番プロジェクトID `prj_fzFNAOXz9sUr8otLkNyJUA4NenE0`。接続アプリ側は同IDでも404のためブラウザで操作。ProductionにConfigとして `SITE_URL`、`SUPABASE_URL`、`AUTOMATION_ENABLED=false` を保存済み。Production Secret `SUPABASE_SERVICE_ROLE_KEY`、`STRIPE_SECRET_KEY` の保存を管理画面で確認済み。Supabaseには新形式の `sb_secret_` キーを使用（公開コードやチャットに保存しない）。`BOOKING_LINK_SECRET`、`CRON_SECRET`、`STRIPE_WEBHOOK_SECRET`、本番モード・管理者設定は未完了。
-4. LINE公式アカウント：利用者回答により未作成。新規作成とMessaging APIの有効化が必要。
+3. Vercel：管理画面へのログイン済み。本番プロジェクトID `prj_fzFNAOXz9sUr8otLkNyJUA4NenE0`。接続アプリ側は同IDでも404のためブラウザで操作。ProductionにConfigとして `SITE_URL`、`SUPABASE_URL`、`AUTOMATION_ENABLED=false` を保存済み。Production Secret `SUPABASE_SERVICE_ROLE_KEY`、`STRIPE_SECRET_KEY` の保存を管理画面で確認済み。Supabaseには新形式の `sb_secret_` キーを使用（公開コードやチャットに保存しない）。`STRIPE_WEBHOOK_SECRET` の保存を利用者画像と管理画面で確認済み。Config `STRIPE_LIVE_MODE=true`、`ADMIN_EMAIL=tomokkuntomokkun@gmail.com` を登録済み。`BOOKING_LINK_SECRET`、`CRON_SECRET`、管理者Auth設定と接続試験は未完了。
+4. LINE公式アカウント：利用者が `乾杯コンシェルジュはじめの一歩`（`@117ccgfp`）を作成済み。Messaging APIチャネル `2012981661` は利用中。利用者が `/api/line-webhook` を保存し、Production Secret `LINE_CHANNEL_SECRET` と `LINE_CHANNEL_ACCESS_TOKEN` を登録済み。管理画面で2キーの保存を確認し、Production Config `LINE_OFFICIAL_ID=@117ccgfp` を追加済み。Webhook受信・グループ参加・同意後の保存と返信は未検証。
 5. メール：ResendのAPIキーと検証済み送信元アドレス／ドメインが必要。Resendの無料テスト送信元を一般顧客向けに流用しない。
 
 秘密キー、サービスキー、チャネルシークレットはチャットやGitHubへ貼らず、Vercelの秘密の環境変数へ設定する。
