@@ -24,8 +24,8 @@
 ## 現在の接続状況・次の作業
 
 1. Supabase：接続済み。既存プロジェクトrefは `hhxkpjvjhqwxupasbfne`。利用者の明示許可後、`kanpai_automation_private_ledger` を適用済み。既存予約5件を保持し、非公開台帳9個・処理6個を追加。新規台帳への公開権限0件、処理の一般利用者向け実行権限0件、サーバーの実行権限6件を検証済み。既存公開サイト用のアクセス制限は切替前のまま。
-2. Stripe：ChatGPTへの接続が未確認。既存Payment Linksの本番商品を削除・変更しない。
-3. Vercel：現在接続されているチームでは本番プロジェクトが見つからない。管理画面もログインが必要。
+2. Stripe：接続済み。本番アカウント「乾杯コンシェルジュ はじめの一歩」で5,000円・2,500円の既存リンクを確認。Webhookの登録数は0。サイト専用RAKと署名シークレットの設定が必要。既存Payment Linksの本番商品を削除・変更しない。
+3. Vercel：管理画面へのログイン済み。本番プロジェクトID `prj_fzFNAOXz9sUr8otLkNyJUA4NenE0`。接続アプリ側は同IDでも404のためブラウザで操作。ProductionにConfigとして `SITE_URL`、`SUPABASE_URL`、`AUTOMATION_ENABLED=false` を保存済み。秘密キーは未登録。
 4. LINE公式アカウント：利用者回答により未作成。新規作成とMessaging APIの有効化が必要。
 5. メール：ResendのAPIキーと検証済み送信元アドレス／ドメインが必要。Resendの無料テスト送信元を一般顧客向けに流用しない。
 
@@ -43,7 +43,7 @@
 5. Supabase Authへ管理者メールを登録し、サイトURL・リダイレクト許可URLを設定する。`ADMIN_EMAIL` に指定した確認済みメールだけを管理者として認める。
    Authのログインメールが送れる設定も確認する。本人確認画面はメールログインの完了後に開く。
 6. Stripeの通知先を `/api/stripe-webhook` に設定。
-   対象イベント：`checkout.session.completed`、`checkout.session.async_payment_succeeded`、`charge.refunded`、`charge.dispute.created`。
+   対象イベント：`checkout.session.completed`、`checkout.session.async_payment_succeeded`、`checkout.session.async_payment_failed`、`charge.refunded`、`charge.dispute.created`。
    Stripeが発行する署名シークレットを `STRIPE_WEBHOOK_SECRET` に登録する。
    テスト／本番を分け、本番でだけ `STRIPE_LIVE_MODE=true` にする。
 7. LINE公式アカウントを利用者本人の管理下で作成し、Messaging APIを有効化する。

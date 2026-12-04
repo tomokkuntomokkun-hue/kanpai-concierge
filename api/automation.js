@@ -37,6 +37,15 @@ export function createHandler(service=null,forcedAction=null) {
               // 完了イベントでもpayment_statusがpaidになるまでは入金済みにしない。
               if(session.payment_status==='paid' && session.metadata?.booking_code) await s.recordSession(await s.stripe.checkout.sessions.retrieve(session.id));
             }
+            if(event.type==='checkout.session.async_payment_failed') {
+              const session=await s.stripe.checkout.sessions.retrieve(event.data.object.id);
+              if(session.payment_status==='paid') {if(session.metadata?.booking_code)await s.recordSession(session);}
+              else if(session.metadata?.booking_code && session.metadata?.due_key) {
+                const code=session.metadata.booking_code,key=session.metadata.due_key;
+                await s.result(s.db.from('kanpai_checkout').update({url:null,expires_at:new Date(0).toISOString(),lease_until:null}).eq('booking_code',code).eq('due_key',key).eq('stripe_session_id',session.id));
+                await s.queue(code,'payment_failed',[key==='sponsor'?'applicant':key]);await s.flush(code);
+              }
+            }
             if(['charge.refunded','charge.dispute.created'].includes(event.type)) {
               const obj=event.data.object, intent=obj.payment_intent;
               if(intent) {
