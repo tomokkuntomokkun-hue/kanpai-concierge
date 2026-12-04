@@ -18,11 +18,13 @@ export function createHandler(service=null,forcedAction=null) {
       check(['GET','POST'].includes(req.method),405,'この操作は利用できません。');
       if(typeof s.bootstrap==='function') await s.bootstrap();
       if(action==='config' && req.method==='GET') {respond(200,s.config());return;}
-      if(action==='jobs' && url.searchParams.get('mode')==='verify') {
+      if(action==='jobs' && ['verify','verify-line'].includes(url.searchParams.get('mode'))) {
         // 準備中にも呼べるが、Vaultの定期処理キーで保護。予約更新・決済作成・送信・削除はしない。
         await s.bootstrap({force:true});
         check(s.env.CRON_SECRET && equalSecret(req.headers.authorization,`Bearer ${s.env.CRON_SECRET}`),401,'認証が必要です。');
-        const result=await s.checkConnections();respond(result.ok?200:503,result);return;
+        const lineTest=url.searchParams.get('mode')==='verify-line';
+        if(lineTest) check(req.method==='POST',405,'POSTが必要です。');
+        const result=lineTest?await s.testLineWebhook():await s.checkConnections();respond(result.ok?200:503,result);return;
       }
       const setup=action.startsWith('admin-') || (['stripe-webhook','line-webhook'].includes(action) && s.env.WEBHOOKS_ENABLED==='true');
       if(setup && typeof s.bootstrap==='function') await s.bootstrap({force:true});
@@ -71,11 +73,7 @@ export function createHandler(service=null,forcedAction=null) {
           check(equalSecret(req.headers['x-line-signature'],lineSignature(raw,s.env.LINE_CHANNEL_SECRET)),400,'署名を確認できません。');
           let payload;try {payload=JSON.parse(raw.toString('utf8'));}catch {throw new HttpError(400,'形式が正しくありません。');}
           check(Array.isArray(payload.events),400,'イベントが正しくありません。');
-          const line=new LineService(s);
-          for(const event of payload.events) {
-            check(event.webhookEventId,400,'イベント識別子がありません。');
-            await processEvent(s,event.webhookEventId,'line',()=>line.process(event));
-          }
+          await processLineEvents(s,payload.events);
         }
         respond(200,{received:true});return;
       }
@@ -119,6 +117,19 @@ export function createHandler(service=null,forcedAction=null) {
       respond(error.status || 500,{error:error instanceof HttpError?error.message:'処理を完了できませんでした。再度お試しください。'});
     }
   };
+}
+export async function receiveLineEvents(events) {
+  const s=new Service();
+  await s.bootstrap({force:true});
+  s.ready({setup:s.env.WEBHOOKS_ENABLED==='true'});
+  await processLineEvents(s,events);
+}
+async function processLineEvents(s,events) {
+  const line=new LineService(s);
+  for(const event of events) {
+    check(event.webhookEventId,400,'イベント識別子がありません。');
+    await processEvent(s,event.webhookEventId,'line',()=>line.process(event));
+  }
 }
 async function processEvent(s,id,provider,operation) {
   const key=provider+':'+id;

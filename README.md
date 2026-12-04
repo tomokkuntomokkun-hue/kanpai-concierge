@@ -93,5 +93,10 @@ Nodeのテスト、PostgreSQL互換のPGliteによる実SQL実行、JSDOMによ�
 
 - 管理者 `tomokkuntomokkun@gmail.com` のメール確認済みを実DBで検証。管理画面は一般受付の切替前でも確認済み管理者だけが利用可能。
 - Vercel Productionに `WEBHOOKS_ENABLED=true` を保存。コードの再配置後に署名付きWebhook受信を確認する。`AUTOMATION_ENABLED=false` とCron停止は維持。
-- 43件のテスト成功。準備中のWebhookと管理画面を許可しても一般利用者の新API予約受付は停止し、無署名Webhook・未確認管理者を拒否することを検証。
+- 49件のテスト成功。準備中のWebhookと管理画面を許可しても一般利用者の新API予約受付は停止し、無署名Webhook・未確認管理者を拒否することを検証。
 - 既存予約5件は今後の日付で、既存本人確認ファイル16個とともに保持。切替時には既存URLの移行方法を整え、過去リンクを突然利用できなくしない。現時点の期限削除対象は0件。
+
+## LINE検証のタイムアウト対策
+
+LINE専用の受信口はWeb Standard Requestの元バイトで署名を検証し、正式な空イベント確認にはVault・DB・決済SDKを読み込まず200を返す。実イベントは従来の同意・重複防止処理の完了後にだけ成功応答し、失敗を成功扱いして取りこぼさない。
+`/api/jobs?mode=verify-line` はVaultのCronキーで認証したPOSTだけを許可する。LINEに設定済みの受信URLが本番URLと一致することを確認してから公式のWebhook検証APIを呼ぶ。LINEの設定変更・チャット送信・決済・予約変更・画像削除はしない。

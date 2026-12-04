@@ -61,3 +61,11 @@ test('準備中でも確認済みの指定管理者だけを許可する',async(
  user={email:'other@example.invalid',email_confirmed_at:'2026-12-04'};await assert.rejects(()=>service.admin('other'));
  user={email:'owner@example.invalid',email_confirmed_at:null};await assert.rejects(()=>service.admin('unconfirmed'));
 });
+test('LINEの公式検証APIを呼べるのは定期処理の認証済みPOSTだけ',async()=>{
+ let calls=0;
+ const service={env:{CRON_SECRET:'c'.repeat(64)},bootstrap:async()=>{},testLineWebhook:async()=>{calls++;return {ok:true};}};
+ assert.equal((await call(service,'jobs&mode=verify-line','',{},'POST')).status,401);
+ assert.equal((await call(service,'jobs&mode=verify-line','',{authorization:'Bearer '+service.env.CRON_SECRET},'GET')).status,405);
+ assert.equal(calls,0);
+ assert.equal((await call(service,'jobs&mode=verify-line','',{authorization:'Bearer '+service.env.CRON_SECRET},'POST')).status,200);assert.equal(calls,1);
+});

@@ -1,3 +1,4 @@
-import { createHandler } from './automation.js';
-export const config={api:{bodyParser:false}};
-export default createHandler(null,'line-webhook');
+import { createLineWebhook } from '../lib/line-webhook.js';
+
+// Preserve signed bytes and keep verification free of database/SDK cold starts.
+export default { fetch: createLineWebhook() };
