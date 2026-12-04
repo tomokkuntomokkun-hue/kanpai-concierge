@@ -42,8 +42,8 @@ test('実イベントを保存前に成功扱いせず、失敗を再送でき�
 });
 test('LINE公式の検証APIは設定済み宛先だけを検査し、秘密や詳細本文を返さない',async()=>{
   const calls=[];let endpoint='https://kanpai-concierge.vercel.app/api/line-webhook';
-  const s=new Service(env,{fetch:async(url,init)=>{calls.push({url,init});return {ok:true,json:async()=>url.endsWith('/endpoint')?{endpoint,active:true}:{success:true,statusCode:200,reason:'OK',detail:'private upstream'}};}});
-  let result=await s.testLineWebhook();assert.deepEqual(result,{ok:true,active:true,endpoint_matches:true,status_code:200,reason:'OK'});
-  assert.equal(calls.length,2);assert.equal(calls[1].init.body,'{}');assert(!JSON.stringify(result).includes('test-token'));
+  const s=new Service(env,{fetch:async(url,init)=>{calls.push({url,init});return {ok:true,status:200,json:async()=>url.endsWith('/endpoint')?{endpoint,active:true}:{success:true,statusCode:200,reason:'OK',detail:'private upstream'}};}});
+  let result=await s.testLineWebhook();assert.deepEqual(result,{ok:true,active:true,endpoint_matches:true,self_test:true,secret_format_valid:false,secret_has_outer_whitespace:false,status_code:200,reason:'OK'});
+  assert.equal(calls.length,3);assert.equal(calls[2].init.body,'{}');assert(!JSON.stringify(result).includes('test-token'));
   calls.length=0;endpoint='https://different.invalid/';result=await s.testLineWebhook();assert.equal(result.ok,false);assert.equal(result.endpoint_matches,false);assert.equal(calls.length,1);
 });
